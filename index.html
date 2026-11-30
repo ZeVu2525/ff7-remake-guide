@@ -332,10 +332,12 @@ tr.is-target td{background:rgba(57,201,255,.18)}
 .it label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;font-weight:650;cursor:pointer}
 .it-title{min-width:0;overflow-wrap:anywhere}
 .imeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tag,.example-mark,.deadline-badge{display:inline-flex;align-items:center;min-height:26px;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:800;white-space:normal}
+.tag,.example-mark{display:inline-flex;align-items:center;min-height:26px;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:800;white-space:normal}
+.imeta .tag{max-width:16em;min-width:0;overflow-wrap:anywhere}
+.deadline-note{width:100%;max-width:100%;margin:6px 0 0;padding:4px 8px;border:1px solid var(--redline);border-radius:5px;background:var(--redbg);color:var(--red);font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere;box-sizing:border-box}
 .example-mark{color:var(--amber);background:var(--amberbg);border:1px solid var(--amber)}
 .tone-story{color:var(--cyan);background:var(--cyanbg);border:1px solid var(--cyan)}
-.tone-deadline,.tone-missable,.deadline-badge{color:var(--red);background:var(--redbg);border:1px solid var(--redline)}
+.tone-deadline,.tone-missable{color:var(--red);background:var(--redbg);border:1px solid var(--redline)}
 .tone-request{color:var(--purple);background:var(--purplebg);border:1px solid var(--purple)}
 .tone-optional{color:var(--fg2);background:var(--bg3);border:1px solid var(--line)}
 .tone-trophy{color:var(--amber);background:var(--amberbg);border:1px solid var(--amber)}
@@ -592,23 +594,23 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=ff7r-guide-v55"></script>
-<script src="data/route.js?v=ff7r-guide-v55"></script>
-<script src="data/catalogs.js?v=ff7r-guide-v55"></script>
-<script src="data/maps.js?v=ff7r-guide-v55"></script>
-<script src="data/templates.js?v=ff7r-guide-v55"></script>
-<script src="data/settings.js?v=ff7r-guide-v55"></script>
-<script src="data/images.js?v=ff7r-guide-v55"></script>
-<script src="zip-store.js?v=ff7r-guide-v55"></script>
-<script src="progress.js?v=ff7r-guide-v55"></script>
-<script src="image-library.js?v=ff7r-guide-v55"></script>
+<script src="data/game.js?v=ff7r-guide-v56"></script>
+<script src="data/route.js?v=ff7r-guide-v56"></script>
+<script src="data/catalogs.js?v=ff7r-guide-v56"></script>
+<script src="data/maps.js?v=ff7r-guide-v56"></script>
+<script src="data/templates.js?v=ff7r-guide-v56"></script>
+<script src="data/settings.js?v=ff7r-guide-v56"></script>
+<script src="data/images.js?v=ff7r-guide-v56"></script>
+<script src="zip-store.js?v=ff7r-guide-v56"></script>
+<script src="progress.js?v=ff7r-guide-v56"></script>
+<script src="image-library.js?v=ff7r-guide-v56"></script>
 <script>
 window.FF7R_LAZY = {
-  enemies: "data/enemies.js?v=ff7r-guide-v55",
-  edit: "edit-mode.js?v=ff7r-guide-v55",
-  cards: "card-edit.js?v=ff7r-guide-v55"
+  enemies: "data/enemies.js?v=ff7r-guide-v56",
+  edit: "edit-mode.js?v=ff7r-guide-v56",
+  cards: "card-edit.js?v=ff7r-guide-v56"
 };
 </script>
-<script src="app.js?v=ff7r-guide-v55"></script>
+<script src="app.js?v=ff7r-guide-v56"></script>
 </body>
 </html>

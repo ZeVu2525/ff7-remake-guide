@@ -12,7 +12,7 @@ assert.deepStrictEqual(errors, [], errors.join("\n"));
 assert.strictEqual(guide.GAME.storage.state, "ff7r-guide-state-v1");
 assert.strictEqual(guide.GAME.storage.textEdits, "ff7r-text-edits-v1");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ff7r-card-edits-v1");
-assert.strictEqual(guide.GAME.cache, "ff7r-guide-v55");
+assert.strictEqual(guide.GAME.cache, "ff7r-guide-v56");
 assert.strictEqual(progress.APP, "ff7r-guide");
 
 const fresh = progress.emptyState();
@@ -1120,6 +1120,12 @@ assert.ok(!cardSrc.includes("表（3列）"));
 assert.ok(!cardSrc.includes("横2列"));
 const routeApp = fs.readFileSync("app.js", "utf8");
 assert.ok(routeApp.includes("ensureEditors"));
+assert.ok(routeApp.includes('class="deadline-note"'));
+assert.ok(!routeApp.includes("deadline-badge"));
+const deadlineHead = routeApp.slice(routeApp.indexOf('class="imeta"'), routeApp.indexOf("route-item-content"));
+assert.ok(deadlineHead.includes("${deadlineNote}"));
+assert.ok(!deadlineHead.includes("deadline-badge"));
+assert.ok(deadlineHead.indexOf("</div>") < deadlineHead.indexOf("${deadlineNote}"));
 assert.ok(routeApp.includes("flushBook"));
 assert.ok(routeApp.includes("else if (narrowScreen()) releaseLazyChapter"));
 const grid = {
@@ -1236,6 +1242,8 @@ assert.deepStrictEqual(progress.stripBakedQty("手榴弾 ×2 ×2"), { name: "手
 const pageCss = fs.readFileSync("index.html", "utf8");
 assert.ok(pageCss.includes("table.sheet.blk-sheet{min-width:0;width:100%;border:1px solid var(--line);border-collapse:collapse"));
 assert.ok(pageCss.includes("container-type:inline-size"));
+assert.ok(pageCss.includes(".deadline-note{width:100%;max-width:100%;margin:6px 0 0;"));
+assert.ok(pageCss.includes(".imeta .tag{max-width:16em;min-width:0;overflow-wrap:anywhere}"));
 assert.ok(pageCss.includes("1cqi"));
 assert.ok(pageCss.includes("table.sheet.blk-sheet.is-cardwide{min-width:42rem}"));
 assert.ok(sheetSource.includes("data-sheet-wide"));
