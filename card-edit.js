@@ -472,6 +472,11 @@
       if (block.type === "table") {
         const header = node.querySelector(":scope > .blk-sheet-edit [data-sheet-header]");
         if (header) block.header = header.checked;
+        const wide = node.querySelector(":scope > .blk-sheet-edit [data-sheet-wide]");
+        if (wide) {
+          if (wide.checked) block.wide = true;
+          else delete block.wide;
+        }
         node.querySelectorAll(":scope > .blk-sheet-edit [data-sheet-width]").forEach(input => {
           const index = Number(input.getAttribute("data-sheet-width"));
           block.widths = block.widths || [];
@@ -617,7 +622,7 @@
   }
 
   function sheetSnapshot(table) {
-    return JSON.stringify({ rows: table.rows, widths: table.widths, heights: table.heights, header: table.header === true, width: table.width || 100 });
+    return JSON.stringify({ rows: table.rows, widths: table.widths, heights: table.heights, header: table.header === true, width: table.width || 100, wide: table.wide === true });
   }
 
   function sheetPush(path, table) {
@@ -643,6 +648,8 @@
     table.header = data.header;
     if (!data.width || data.width >= 100) delete table.width;
     else table.width = data.width;
+    if (data.wide) table.wide = true;
+    else delete table.wide;
     return true;
   }
 
@@ -740,7 +747,8 @@
       return `<tr data-row-index="${r}" data-row-height="${height || ""}"${height >= 18 ? ` style="height:${height}px"` : ""}><th class="sheet-rowhead"><button type="button" class="sheet-grip" data-row-grip="${r}" aria-label="行${r + 1}を移動">⋮</button><span>${r + 1}</span><button type="button" class="sheet-grip" data-sheet-open="row:${r}" aria-label="行の操作">▾</button><span class="sheet-resize sheet-resize-row" data-resize-row="${r}"></span></th>${cells}</tr>`;
     }).join("");
     const tableWidth = GuideProgress.sheetTableWidth(block);
-    return `<div class="blk-sheet-edit" data-sheet-path="${escapeAttr(path)}"><div class="blk-sheet-tools"><button type="button" data-sheet-undo="${escapeAttr(path)}" aria-label="表を元に戻す">↶</button><button type="button" data-sheet-redo="${escapeAttr(path)}" aria-label="表をやり直す">↷</button><button type="button" data-sheet-row="${escapeAttr(path)}">行+</button><button type="button" data-sheet-col="${escapeAttr(path)}">列+</button><button type="button" data-sheet-del-row="${escapeAttr(path)}">行-</button><button type="button" data-sheet-del-col="${escapeAttr(path)}">列-</button><button type="button" data-sheet-merge="${escapeAttr(path)}">結合</button><button type="button" data-sheet-unmerge="${escapeAttr(path)}">解除</button><label><input type="checkbox" data-sheet-header${block.header ? " checked" : ""}>見出し行</label></div><div class="blk-sheet-tools">${widthInputs}</div><div class="table-scroll"><div class="sheet-frame" data-sheet-frame data-table-width="${tableWidth}" style="width:${tableWidth}%"><table class="sheet sheet-grid"><colgroup><col style="width:2.6em">${cols}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table><span class="sheet-edge" data-resize-table title="表の幅"></span></div></div></div>`;
+    const frameWidth = block.wide ? tableWidth + "%" : "min(" + tableWidth + "%, calc(75ch * " + tableWidth + " / 100))";
+    return `<div class="blk-sheet-edit" data-sheet-path="${escapeAttr(path)}"><div class="blk-sheet-tools"><button type="button" data-sheet-undo="${escapeAttr(path)}" aria-label="表を元に戻す">↶</button><button type="button" data-sheet-redo="${escapeAttr(path)}" aria-label="表をやり直す">↷</button><button type="button" data-sheet-row="${escapeAttr(path)}">行+</button><button type="button" data-sheet-col="${escapeAttr(path)}">列+</button><button type="button" data-sheet-del-row="${escapeAttr(path)}">行-</button><button type="button" data-sheet-del-col="${escapeAttr(path)}">列-</button><button type="button" data-sheet-merge="${escapeAttr(path)}">結合</button><button type="button" data-sheet-unmerge="${escapeAttr(path)}">解除</button><label><input type="checkbox" data-sheet-header${block.header ? " checked" : ""}>見出し行</label><label><input type="checkbox" data-sheet-wide${block.wide ? " checked" : ""}>カード幅いっぱい</label></div><div class="blk-sheet-tools">${widthInputs}</div><div class="table-scroll"><div class="sheet-frame" data-sheet-frame data-table-width="${tableWidth}" style="width:${frameWidth}"><table class="sheet sheet-grid"><colgroup><col style="width:2.6em">${cols}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table><span class="sheet-edge" data-resize-table title="表の幅"></span></div></div></div>`;
   }
 
   function blockRow(block, path) {
@@ -1409,6 +1417,29 @@
       paintBlocks();
       return;
     }
+    if (target.hasAttribute("data-sheet-wide")) {
+      const host = target.closest(".blk-sheet-edit");
+      const table = host && blockAt(host.getAttribute("data-sheet-path"));
+      if (table) {
+        if (target.checked) {
+          table.wide = true;
+          delete table.width;
+        } else {
+          const pct = GuideProgress.sheetTableWidth(table);
+          const card = cardContentPx();
+          const column = textColumnPx();
+          const px = card * pct / 100;
+          delete table.wide;
+          if (px >= column - 1) delete table.width;
+          else table.width = Math.max(20, Math.round(px / column * 100));
+        }
+        const frame = host.querySelector("[data-sheet-frame]");
+        if (frame) frame.setAttribute("data-table-width", String(GuideProgress.sheetTableWidth(table)));
+      }
+      syncBlocks();
+      paintBlocks();
+      return;
+    }
     syncBlocks();
   }
 
@@ -1841,6 +1872,9 @@
       widths: (table.widths || []).slice(),
       heights: (table.heights || []).slice(),
       tableWidth: GuideProgress.sheetTableWidth(table),
+      wide: table.wide === true,
+      columnWidth: textColumnPx(),
+      cardWidth: cardContentPx(),
       cell: cell
     };
     if (sheetPointer.kind === "select") {
@@ -1864,15 +1898,21 @@
     } else if (sheetPointer.kind === "table-size" && sheetPointer.moved) {
       const frame = host.querySelector("[data-sheet-frame]");
       const box = host.querySelector(".table-scroll");
-      const container = Math.max(1, (box && box.clientWidth || host.getBoundingClientRect().width) - 16);
-      const next = GuideProgress.absorbSheetEdge(sheetPointer.widths, sheetPointer.tableWidth, container, event.clientX - sheetPointer.x);
-      table.width = next.width;
+      const editor = Math.max(1, (box && box.clientWidth || host.getBoundingClientRect().width) - 16);
+      const card = Math.max(sheetPointer.columnWidth || editor, sheetPointer.cardWidth || editor, editor);
+      const next = GuideProgress.placeSheetEdge(sheetPointer.widths, sheetPointer.tableWidth, sheetPointer.wide, sheetPointer.columnWidth || editor, card, event.clientX - sheetPointer.x);
       table.widths = next.widths;
+      if (next.wide) table.wide = true;
+      else delete table.wide;
       if (next.width >= 100) delete table.width;
+      else table.width = next.width;
+      const px = ((next.wide ? card : (sheetPointer.columnWidth || editor)) * next.width) / 100;
       if (frame) {
-        frame.style.width = next.width + "%";
+        frame.style.width = Math.min(Math.round(px), editor) + "px";
         frame.setAttribute("data-table-width", String(next.width));
       }
+      const wideBox = host.querySelector("[data-sheet-wide]");
+      if (wideBox) wideBox.checked = !!next.wide;
       host.querySelectorAll("colgroup col").forEach((col, at) => {
         if (at === 0) return;
         if (table.widths[at - 1] != null) col.style.width = table.widths[at - 1] + "%";
@@ -2212,6 +2252,35 @@
       if ((tab === "main" || tab === "map") && known.indexOf("map") >= 0) sessionStorage.setItem("ff7r-chapter-editor-tab", tab);
     } catch (error) {}
     if (tab === "options") paintTagHint();
+    const form = dialog.querySelector("form");
+    if (form) {
+      if (tab === "blocks") {
+        const width = Math.max(640, Math.ceil(cardContentPx()) + 36);
+        form.style.width = "min(" + width + "px, calc(100vw - 24px))";
+      } else form.style.width = "";
+    }
+  }
+
+  function textColumnPx() {
+    const blocks = document.querySelector("#route .blocks");
+    if (blocks) {
+      const max = parseFloat(getComputedStyle(blocks).maxWidth);
+      if (max > 40) return max;
+    }
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;width:75ch";
+    document.body.appendChild(probe);
+    const width = probe.getBoundingClientRect().width || 720;
+    probe.remove();
+    return width;
+  }
+
+  function cardContentPx() {
+    const node = document.querySelector("#route .route-item-content");
+    if (node && node.clientWidth > 40) return node.clientWidth;
+    const card = document.querySelector("#route article.it");
+    if (card && card.clientWidth > 80) return Math.max(80, card.clientWidth - 28);
+    return textColumnPx();
   }
 
   function focusEditorBlock(path) {

@@ -1773,6 +1773,7 @@
     const table = { type: "table", header: block.header === true, widths: widths, heights: heights, rows: safeRows };
     const width = sheetTableWidth(block);
     if (width < 100) table.width = width;
+    if (block.wide === true) table.wide = true;
     return table;
   }
 
@@ -1802,6 +1803,32 @@
     const drift = 100 - next.reduce((total, n) => total + n, 0);
     next[next.length - 1] = Math.max(4, next[next.length - 1] + drift);
     return { width: width, widths: next };
+  }
+
+  function placeSheetEdge(widths, tableWidth, wide, columnPx, cardPx, deltaPx) {
+    const card = Math.max(1, Math.round(Number(cardPx) || 1));
+    const column = Math.max(1, Math.min(card, Math.round(Number(columnPx) || card)));
+    const pct = sheetTableWidth({ width: tableWidth });
+    const startPx = (wide ? card : column) * pct / 100;
+    const asPct = Math.max(20, Math.min(100, Math.round(startPx / card * 100)));
+    const next = absorbSheetEdge(widths, asPct, card, deltaPx);
+    const px = card * next.width / 100;
+    const useCard = card > column + 1 ? px > column + 1 : !!wide;
+    if (!useCard) {
+      return { width: Math.max(20, Math.min(100, Math.round(px / column * 100))), widths: next.widths, wide: false };
+    }
+    return { width: next.width, widths: next.widths, wide: true };
+  }
+
+  function sheetCardSpan(block) {
+    let span = 0;
+    const walk = node => {
+      if (!node || typeof node !== "object") return;
+      if (node.type === "table" && node.wide === true) span = Math.max(span, sheetTableWidth(node));
+      (node.children || []).forEach(walk);
+    };
+    (block && block.children || []).forEach(walk);
+    return span;
   }
 
   function fitSheetEdge(widths, tableWidth, containerPx, fitPercent) {
@@ -2119,8 +2146,9 @@
       return "<tr" + (height >= 18 ? ' style="height:' + height + 'px"' : "") + ">" + cells + "</tr>";
     }).join("");
     const width = sheetTableWidth(block);
-    const box = width < 100 ? ' style="width:' + width + '%"' : "";
-    return '<div class="table-scroll"' + box + ' data-bpath="' + path + '"><table class="sheet blk-sheet">' + cols + "<tbody>" + body + "</tbody></table></div>";
+    const wide = block.wide === true;
+    const box = wide ? ' class="table-scroll is-cardwide" style="--sheet-span:' + width + '"' : ' class="table-scroll"' + (width < 100 ? ' style="width:' + width + '%"' : "");
+    return "<div" + box + ' data-bpath="' + path + '"><table class="sheet blk-sheet' + (wide ? " is-cardwide" : "") + '">' + cols + "<tbody>" + body + "</tbody></table></div>";
   }
 
   function layoutChildren(list, depth) {
@@ -2508,16 +2536,19 @@
     if (block.type === "spacer") return '<div class="blk-spacer"' + attr + ' style="height:' + (block.size || 16) + 'px"></div>';
     const kids = (block.children || []).map((child, index) => renderBlock(child, path + "." + index)).join("");
     if (block.type === "group") return kids;
-    if (block.type === "column") return '<div class="blk-stack"' + attr + ' style="gap:' + (block.gap || 0) + 'px">' + kids + "</div>";
+    const span = sheetCardSpan(block);
+    const wideCls = span ? " is-cardwide" : "";
+    const wideStyle = span ? "--sheet-box:" + span + ";" : "";
+    if (block.type === "column") return '<div class="blk-stack' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + 'px">' + kids + "</div>";
     if (block.type === "container") {
-      const style = "background:" + (block.bg || "transparent") + ";border:1px solid " + (block.border || "transparent") + ";padding:" + (block.pad || 0) + "px";
-      return '<div class="blk-box"' + attr + ' style="' + style + '">' + kids + "</div>";
+      const style = wideStyle + "background:" + (block.bg || "transparent") + ";border:1px solid " + (block.border || "transparent") + ";padding:" + (block.pad || 0) + "px";
+      return '<div class="blk-box' + wideCls + '"' + attr + ' style="' + style + '">' + kids + "</div>";
     }
     if (block.type === "row") {
       const align = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" }[block.align] || "flex-start";
       const justify = { start: "flex-start", center: "center", end: "flex-end", between: "space-between" }[block.justify] || "flex-start";
       const cells = (block.children || []).map((child, index) => '<div class="blk-cell" style="flex:' + (child.flex || 1) + '">' + renderBlock(child, path + "." + index) + "</div>").join("");
-      return '<div class="blk-hrow"' + attr + ' style="gap:' + (block.gap || 0) + "px;align-items:" + align + ";justify-content:" + justify + '">' + cells + "</div>";
+      return '<div class="blk-hrow' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + "px;align-items:" + align + ";justify-content:" + justify + '">' + cells + "</div>";
     }
     if (block.type === "table") return renderTable(block, path);
     return "";
@@ -3001,6 +3032,7 @@
     normalizeBlockTemplates,
     sheetTableWidth,
     absorbSheetEdge,
+    placeSheetEdge,
     fitSheetEdge,
     cardDepth,
     cardSpan,
