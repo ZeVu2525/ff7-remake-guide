@@ -1815,8 +1815,53 @@ const ROUTE = {
       sections: [
         {
           id: "ch03-sec-1",
-          title: "七番街スラム",
-          map: "chapter03"
+          title: "アジトへの帰還",
+          map: "maps/jun-ch03-03-01.png",
+          note: "セブンスヘブンへ向かい、報酬を受け取ろう"
+        },
+        {
+          id: "ch03-sec-mww3qq9n",
+          title: "うめき声",
+          map: "maps/jun-ch03-03-02.png",
+          note: "203号の様子を確認しよう"
+        },
+        {
+          id: "ch03-sec-mww3rz39",
+          title: "スラムの日常",
+          map: "maps/jun-ch03-03-03.png",
+          note: "セブンスヘブンへ向かおう"
+        },
+        {
+          id: "ch03-sec-mww3t2q9",
+          title: "自警団の依頼",
+          map: "maps/jun-ch03-03-05.png"
+        },
+        {
+          id: "ch03-sec-mww3tpov",
+          title: "なんでも屋の仕事",
+          map: "maps/jun-ch03-03-06.png",
+          note: "自警団の詰所にいるワイマーに会いにいこう"
+        },
+        {
+          id: "ch03-sec-mww3uh3c",
+          title: "動く新羅",
+          map: "maps/jun-ch03-03-08.png"
+        },
+        {
+          id: "ch03-sec-mww3vavj",
+          title: "作戦会議",
+          note: "アバランチの会議が終わるまで、店で待とう"
+        },
+        {
+          id: "ch03-sec-mww3yt74",
+          title: "不穏な影",
+          map: "maps/jun-ch03-03-09.png",
+          note: "店を出て天望荘へ戻ろう"
+        },
+        {
+          id: "ch03-sec-mww3z6ra",
+          title: "ジェシーの依頼",
+          map: "maps/jun-ch03-03-09.png"
         }
       ],
       items: [
@@ -1824,44 +1869,8 @@ const ROUTE = {
           id: "ch03-s01",
           flag: "story",
           step: 1,
-          title: "ティファと話して次へ進む",
-          detail: "アジトへの帰還。ティファと話して次へ進む。",
+          title: "ティファに話しかける",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-02",
-          flag: "item",
-          title: "七番街の箱と店",
-          detail: "自分の部屋の屋上にフェニックスの尾、武器屋の2階にエーテル、アジトの北のくぐり先に手榴弾、中央の猫広場に興奮剤がある。アイテム屋でプレリュードを買う。ほのおとれいきはあとで拾えるので、先にディスクを優先してよい。駅前の店でバレットのテーマ、店の北東の男からヒップ・デ・チョコボ、店内のジュークボックスでティファのテーマ。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          items: [
-            {
-              id: "cons-007",
-              qty: 1
-            },
-            {
-              id: "cons-004",
-              qty: 1
-            },
-            {
-              id: "cons-012",
-              qty: 1
-            },
-            {
-              id: "cons-016",
-              qty: 1
-            },
-            {
-              id: "mat-ma-004",
-              qty: 1
-            },
-            {
-              id: "mat-ma-005",
-              qty: 1
-            }
-          ],
-          parent: "ch03-s01",
           section: "ch03-sec-1"
         },
         {
@@ -1875,30 +1884,10 @@ const ROUTE = {
           section: "ch03-sec-1"
         },
         {
-          id: "ch03-05",
-          flag: "tips",
-          title: "拘束されたら交代する",
-          detail: "ガレキ通りで誰かが掴まれたら、操作を替えてその敵を叩く。はじめて助け出すと、拘束への一撃が付く。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          parent: "ch03-s01",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-06",
-          flag: "trophy",
-          trophy: "trophy-rescue",
-          title: "はじめて仲間を助ける",
-          detail: "ガレキ通りで拘束を解くと、拘束への一撃が付く。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          parent: "ch03-s01",
-          section: "ch03-sec-1"
-        },
-        {
           id: "ch03-s02",
           flag: "story",
           step: 2,
-          title: "マリンと話して次へ進む",
-          detail: "アジトへの帰還。マリンと話して次へ進む。",
+          title: "マリンと話しかける",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
           section: "ch03-sec-1"
         },
@@ -1907,244 +1896,1646 @@ const ROUTE = {
           flag: "story",
           step: 3,
           title: "ティファについていく",
-          detail: "アジトへの帰還。次の手順は、ティファについていく。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
           section: "ch03-sec-1"
+        },
+        {
+          id: "user-mww6cisr-14wk",
+          flag: "item",
+          detail: "ジュークボックスから購入(50ギル)",
+          parent: "ch03-s03",
+          section: "ch03-sec-1",
+          template: "tpl-mww6bl1t-10",
+          location: "セブンスヘブン",
+          items: [
+            {
+              name: "03ティファのテーマ",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "ジュークボックスから購入(50ギル)"
+            }
+          ]
         },
         {
           id: "ch03-s04",
           flag: "story",
           step: 4,
           title: "ティファの部屋の前で会話",
-          detail: "アジトへの帰還。次の手順は、ティファの部屋の前で会話。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-1",
+          map: "maps/jun-ch03-03-02.png"
         },
         {
           id: "ch03-s05",
           flag: "story",
           step: 5,
-          title: "クラウドの部屋に入る500ギル入手",
-          detail: "アジトへの帰還。次の手順は、クラウドの部屋に入る500ギル入手。",
+          title: "クラウドの部屋に入る",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-1",
+          map: "maps/jun-ch03-03-02.png",
+          flags: [
+            "story",
+            "item"
+          ],
+          items: [
+            {
+              name: "500ギル",
+              qty: 1
+            }
+          ]
         },
         {
           id: "ch03-s06",
           flag: "story",
           step: 6,
           title: "部屋を出て、203号室のドアを調べる",
-          detail: "うめき声。次の手順は、部屋を出て、203号室のドアを調べる。",
+          detail: "ドアを調べる前に、屋上にある宝箱を入力する。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3qq9n",
+          blocks: [
+            {
+              type: "text",
+              html: "ドアを調べる前に、屋上にある宝箱を入力する。"
+            }
+          ],
+          flags: [
+            "story",
+            "item"
+          ],
+          items: [
+            {
+              id: "cons-007",
+              qty: 1
+            }
+          ]
         },
         {
           id: "ch03-s07",
           flag: "story",
           step: 7,
           title: "大家のマーレと会話",
-          detail: "スラムの日常。次の手順は、大家のマーレと会話。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
         },
         {
           id: "ch03-s08",
           flag: "story",
           step: 8,
           title: "セブンスヘブンにいるティファから仕事の話を聞く",
-          detail: "スラムの日常。次の手順は、セブンスヘブンにいるティファから仕事の話を聞く。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
         },
         {
           id: "ch03-s09",
           flag: "story",
           step: 9,
           title: "ティファと一緒にJSフィルターの集金に向かおう",
-          detail: "スラムの日常。次の手順は、ティファと一緒にJSフィルターの集金に向かおう。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
         },
         {
           id: "ch03-s10",
           flag: "story",
           step: 10,
           title: "アイテム屋から200ギル集金する",
-          detail: "スラムの日常。次の手順は、アイテム屋から200ギル集金する。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
+        },
+        {
+          id: "user-mww7ot0q-36ie",
+          flag: "item",
+          detail: "アイテム屋で購入(50ギル)",
+          parent: "ch03-s10",
+          section: "ch03-sec-mww3rz39",
+          template: "tpl-mww6bl1t-10",
+          items: [
+            {
+              name: "01プレリュード",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "アイテム屋で購入(50ギル)"
+            }
+          ]
+        },
+        {
+          id: "user-mww7r8b1-tve1",
+          flag: "item",
+          title: "マテリア「いかづち」購入",
+          detail: "500ギルで購入",
+          parent: "ch03-s10",
+          section: "ch03-sec-mww3rz39",
+          items: [
+            {
+              id: "mat-ma-006",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "500ギルで購入"
+            }
+          ]
         },
         {
           id: "ch03-s11",
           flag: "story",
           step: 11,
           title: "大家のマーレから200ギル集金する",
-          detail: "スラムの日常。次の手順は、大家のマーレから200ギル集金する。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
         },
         {
           id: "ch03-s12",
           flag: "story",
           step: 12,
           title: "武器屋から200ギル集金する",
-          detail: "スラムの日常。次の手順は、武器屋から200ギル集金する。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
         },
         {
           id: "ch03-s13",
           flag: "story",
           step: 13,
-          title: "ティファと一緒に自警団を訪ねてみ",
-          detail: "スラムの日常。次の手順は、ティファと一緒に自警団を訪ねてみ。",
+          title: "ティファと一緒に自警団を訪ねる",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3rz39"
+        },
+        {
+          id: "user-mww6mu6r-7pld",
+          flag: "item",
+          detail: "初心者の館の隣にある宝箱",
+          parent: "ch03-s13",
+          section: "ch03-sec-mww3rz39",
+          template: "tpl-chest",
+          location: "初心者の館",
+          items: [
+            {
+              id: "cons-004",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "初心者の館の隣にある宝箱"
+            }
+          ]
         },
         {
           id: "ch03-s14",
           flag: "story",
           step: 15,
           title: "依頼をこなすため、ガレキ通りへ向かおう",
-          detail: "自警団の依頼。次の手順は、依頼をこなすため、ガレキ通りへ向かおう。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-07",
-          flag: "deadline",
-          title: "依頼は店の前の人だかりの前まで",
-          detail: "ワイマーと話すとなんでも屋が開く。チャドリーにバトルレポートを渡すと、この期間だけ追加の報酬がある。セブンスヘブンの外の人だかりへ進む前に、もう少し街を見るか聞かれる。先へ進むと依頼は閉じ、ティファも一度外れる。",
-          deadline: "セブンスヘブンの外へ進むと答える前",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-08",
-          flag: "request",
-          title: "チャドリーレポート",
-          detail: "チャドリーからみやぶるをもらい、モンスターを2種類調べて報告する。どれか1件終えると話は先へ進める。6件すべて終えると、追加のふたりきりの時間が開く。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          quest: "quest-chadley",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-09",
-          flag: "request",
-          title: "化けネズミの軍団",
-          detail: "アイテム屋から受ける。ウェアラットを片付けて報告する。このあとにワイマーからさまよう軍犬が出る。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          quest: "quest-doomrat",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-10",
-          flag: "request",
-          title: "廃工場の羽根トカゲ",
-          detail: "ジャンク屋から受ける。廃工場の羽根トカゲを2組倒す。このあとに墓場からの異物が出る。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          quest: "quest-lesser-drake",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-11",
-          flag: "request",
-          title: "消えたトモダチ",
-          detail: "ベティから受ける。スラムの猫を3匹見つけて報告する。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          quest: "quest-lost-friends",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-12",
-          flag: "request",
-          title: "さまよう軍犬",
-          detail: "化けネズミの軍団のあと、ワイマーから出る追加の依頼。ガレキ通りの軍犬を追って倒す。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          quest: "quest-wrath-hound",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-13",
-          flag: "request",
-          title: "墓場からの異物",
-          detail: "廃工場の依頼のあと、ジャンク屋から出る追加の依頼。工場の奥の敵を倒して報告する。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          quest: "quest-cerulean-drake",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-14",
-          flag: "trophy",
-          trophy: "trophy-quest-first",
-          title: "はじめて依頼を終える",
-          detail: "上の6件のどれか1件を報告すると、なんでも屋の初仕事が付く。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          parent: "ch03-s14",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-15",
-          flag: "missable",
-          title: "ふたりきりの時間",
-          detail: "6件終えると、アパート前のマーレから追加の出来事が始まる。自分の部屋の洗面台を調べ、ティファの部屋で服装を聞かれる。答えた内容が、チャプター9でティファが着る服になる。やらなければその会話はない。報酬は三日月チャーム。",
-          deadline: "セブンスヘブンの外へ進むと答える前",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3ex.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3t2q9"
         },
         {
           id: "ch03-s15",
           flag: "story",
           step: 16,
           title: "ガレキ通りにいる敵を全滅させる",
-          detail: "自警団の依頼。次の手順は、ガレキ通りにいる敵を全滅させる。",
+          detail: "A ホウルイーター×2\nB ホウルイーター×2\nC ウエアラット×2\nD ホウルイーター×2",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3t2q9",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                10,
+                90
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "A"
+                    },
+                    {
+                      text: "ホウルイーター×2"
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "B"
+                    },
+                    {
+                      text: "ホウルイーター×2"
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "C"
+                    },
+                    {
+                      text: "ウエアラット×2"
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "D"
+                    },
+                    {
+                      text: "ホウルイーター×2"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "ch03-05",
+          flag: "tips",
+          title: "拘束されたら交代する",
+          detail: "ガレキ通りで誰かが拘束されたら、操作を替えてその敵を叩く。はじめて助け出すと、🏆「拘束への一撃」解除",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s15",
+          section: "ch03-sec-mww3t2q9",
+          trophy: "trophy-rescue",
+          blocks: [
+            {
+              type: "text",
+              html: "ガレキ通りで誰かが拘束されたら、操作を替えてその敵を叩く。はじめて助け出すと、🏆「拘束への一撃」解除"
+            }
+          ],
+          flags: [
+            "tips",
+            "trophy"
+          ]
+        },
+        {
+          id: "user-mww6vyjb-n4u1",
+          flag: "item",
+          detail: "Aに向かう途中の右側のくぼみにある",
+          section: "ch03-sec-mww3t2q9",
+          template: "tpl-chest",
+          items: [
+            {
+              id: "mat-ma-005",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "Aに向かう途中の右側のくぼみにある"
+            }
+          ]
+        },
+        {
+          id: "user-mww6wb9l-94bw",
+          flag: "item",
+          detail: "Dの奥にある宝箱",
+          parent: "ch03-s15",
+          section: "ch03-sec-mww3t2q9",
+          template: "tpl-chest",
+          items: [
+            {
+              id: "cons-008",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "Dの奥にある宝箱"
+            }
+          ]
         },
         {
           id: "ch03-s16",
           flag: "story",
           step: 17,
-          title: "報告のため、ビッグスの元へ戻ろう",
-          detail: "自警団の依頼。次の手順は、報告のため、ビッグスの元へ戻ろう。",
+          title: "報告のため、ビッグスの元へ戻る",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3t2q9"
         },
         {
           id: "ch03-s17",
           flag: "story",
           step: 18,
-          title: "武器屋に行ってみ",
-          detail: "自警団の依頼。次の手順は、武器屋に行ってみ。",
+          title: "武器屋に行ってみる",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3t2q9"
+        },
+        {
+          id: "user-mww72dbp-2npc",
+          flag: "tips",
+          title: "武器アビリティ習得方法",
+          detail: "熟練度ボーナスを獲得するには、所定の条件をクリアする必要があります。\n例えばラピッドチェインは、一度に3体以上の敵にラピッドチェインを発動して当てないと熟練度ボーナスは発生しません。\n終盤に入手する武器ほど条件が厳しくなってくるので、とにかく新しい武器を入手したら装備する、そして武器アビリティを使いこなすことが重要となります。",
+          parent: "ch03-s17",
+          section: "ch03-sec-mww3t2q9",
+          blocks: [
+            {
+              type: "text",
+              html: "熟練度ボーナスを獲得するには、所定の条件をクリアする必要があります。\n例えばラピッドチェインは、一度に3体以上の敵にラピッドチェインを発動して当てないと熟練度ボーナスは発生しません。\n終盤に入手する武器ほど条件が厳しくなってくるので、とにかく新しい武器を入手したら装備する、そして武器アビリティを使いこなすことが重要となります。"
+            }
+          ]
         },
         {
           id: "ch03-s18",
           flag: "story",
           step: 19,
-          title: "ワイマーと話して次へ進む",
-          detail: "なんでも屋の仕事。ワイマーと話して次へ進む。",
+          title: "ワイマーに話しかける",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3tpov"
+        },
+        {
+          id: "ch03-14",
+          flag: "trophy",
+          trophy: "trophy-quest-first",
+          title: "はじめて依頼を終える",
+          detail: "🏆「なんでも屋の初仕事」解除",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s18",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "text",
+              html: "🏆「なんでも屋の初仕事」解除"
+            }
+          ]
         },
         {
           id: "ch03-s19",
           flag: "story",
           step: 20,
-          title: "チャドリーからバトルレポート,「みやぶる」マテリアを入手",
-          detail: "なんでも屋の仕事。次の手順は、チャドリーからバトルレポート,「みやぶる」マテリアを入手する。",
+          title: "チャドリーからバトルレポートを入手する。",
+          detail: "チャドリーからバトルレポートと「みやぶる」マテリアを入手する。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "text",
+              html: "チャドリーからバトルレポートと「みやぶる」マテリアを入手する。"
+            }
+          ],
+          flags: [
+            "story",
+            "item"
+          ],
+          items: [
+            {
+              id: "mat-im-009",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "user-mww7v5e7-7u4z",
+          flag: "story",
+          title: "「みやぶる」について",
+          detail: "バトルレポートを完成させるため、今後初めて遭遇するのモンスターには必ず1回は「みやぶる」を行うようにする。なお、本チャートにおいて、今後初めて遭遇するモンスターについてのみ、モンスター情報を載せるので、そのモンスターに対してみやぶるを使用してください。",
+          parent: "ch03-s19",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "text",
+              html: "バトルレポートを完成させるため、今後初めて遭遇するのモンスターには必ず1回は「みやぶる」を行うようにする。なお、本チャートにおいて、今後初めて遭遇するモンスターについてのみ、モンスター情報を載せるので、そのモンスターに対してみやぶるを使用してください。"
+            }
+          ],
+          flags: [
+            "story",
+            "tips"
+          ]
         },
         {
           id: "ch03-s20",
           flag: "story",
           step: 21,
           title: "依頼人の元へ向かい、仕事をこなそう",
-          detail: "なんでも屋の仕事。次の手順は、依頼人の元へ向かい、仕事をこなそう。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3tpov"
+        },
+        {
+          id: "user-mwydvvkt-qjox",
+          flag: "request",
+          title: "チャドリーレポート",
+          detail: "依頼人 チャドリー\n依頼が出る条件 MAINSTORYを「なんでも屋の仕事」まで進め、ワイマーに話しかける\n出現場所 各所\n出現条件 特になし\nクリア条件 「みやぶる」マテリアを使って敵2種をみやぶる\n報酬 EASY・NORMAL 500ギル\nクエスト進行順路\n1 チャドリーから依頼を受ける 入手「みやぶる」マテリア\n2 バトルレポート01「モンスターの生態調査01」をクリアする\n3 チャドリーに報告する\nCHAPTER03でチャレンジ可能なバトルレポート\nNo. タイトル 調査内容 達成条件 実績 開発されるマテリア CHAPTER03でのクリア\n01 モンスターの生態調査No.1 過酷な環境に身をおくモンスターたち。今回は彼らが持つ「自然治癒力」に着目する。その共通要素を特定した上でマテリア化を目指す。そこで「みやぶる」による調査を依頼する。 敵2種をみやぶる 2 オートケアル 可能\n02 属性攻撃の調査No.1 炎・氷・雷、これら三つの属性攻撃が攻撃対象に及ぼす影響を分析することにより新たな属性マテリアの開発を目指す。そのためのデータを依頼する。 炎・氷・雷が弱点の敵に弱点属性の攻撃を当てる(各1回) 3 かぜ 可能\n03 バースト現象の解析No.1 攻撃対象をバースト状態にすると戦闘は有利になる。そこで、効率よくバーストを発動させられるような戦闘支援用マテリアを開発できないだろうか。検証のため、データを依頼する。 バーストの敵に固有アビリティを当てATBゲージを合計10回ためる 10 せんせいこうげき 可能\n04 バースト現象の解析No.2 攻撃対象をバーストさせることにより戦闘意欲が上昇することがわかった。この現象を解析し、マテリアでの再現を目指す。そのためのデータ収集を追加依頼する。 敵15種をバーストさせる 15 ATBブースト 不可",
+          deadline: "CHAPTER3「なんでも屋の仕事」開始後から物資保管庫でジョニーを助け、セブンスヘブン入り口でティファの問いに「はい」と答えるまで",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s20",
+          quest: "quest-doomrat",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                23,
+                40,
+                37
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "依頼人"
+                    },
+                    {
+                      text: "チャドリー",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "依頼が出る条件"
+                    },
+                    {
+                      text: "MAINSTORYを「なんでも屋の仕事」まで進め、ワイマーに話しかける",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現場所"
+                    },
+                    {
+                      text: "各所",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現条件"
+                    },
+                    {
+                      text: "特になし",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア条件"
+                    },
+                    {
+                      text: "「みやぶる」マテリアを使って敵2種をみやぶる",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "報酬"
+                    },
+                    {
+                      text: "EASY・NORMAL"
+                    },
+                    {
+                      text: "500ギル"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1 チャドリーから依頼を受ける 入手「みやぶる」マテリア",
+                    "2 バトルレポート01「モンスターの生態調査01」をクリアする",
+                    "3 チャドリーに報告する"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-01.png",
+                  width: "m",
+                  align: "center",
+                  pct: 100
+                }
+              ]
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "CHAPTER03でチャレンジ可能なバトルレポート"
+                },
+                {
+                  type: "divider"
+                },
+                {
+                  type: "table",
+                  header: false,
+                  widths: [
+                    7,
+                    19,
+                    28,
+                    20,
+                    7,
+                    12,
+                    7
+                  ],
+                  heights: [
+                    18,
+                    18,
+                    18,
+                    0,
+                    0
+                  ],
+                  rows: [
+                    {
+                      cells: [
+                        {
+                          text: "No."
+                        },
+                        {
+                          text: "タイトル"
+                        },
+                        {
+                          text: "調査内容"
+                        },
+                        {
+                          text: "達成条件"
+                        },
+                        {
+                          text: "実績"
+                        },
+                        {
+                          text: "開発されるマテリア"
+                        },
+                        {
+                          text: "CHAPTER03でのクリア"
+                        }
+                      ]
+                    },
+                    {
+                      cells: [
+                        {
+                          text: "01"
+                        },
+                        {
+                          text: "モンスターの生態調査No.1"
+                        },
+                        {
+                          text: "過酷な環境に身をおくモンスターたち。今回は彼らが持つ「自然治癒力」に着目する。その共通要素を特定した上でマテリア化を目指す。そこで「みやぶる」による調査を依頼する。"
+                        },
+                        {
+                          text: "敵2種をみやぶる"
+                        },
+                        {
+                          text: "2"
+                        },
+                        {
+                          text: "オートケアル"
+                        },
+                        {
+                          text: "可能"
+                        }
+                      ]
+                    },
+                    {
+                      cells: [
+                        {
+                          text: "02"
+                        },
+                        {
+                          text: "属性攻撃の調査No.1"
+                        },
+                        {
+                          text: "炎・氷・雷、これら三つの属性攻撃が攻撃対象に及ぼす影響を分析することにより新たな属性マテリアの開発を目指す。そのためのデータを依頼する。"
+                        },
+                        {
+                          text: "炎・氷・雷が弱点の敵に弱点属性の攻撃を当てる(各1回)"
+                        },
+                        {
+                          text: "3"
+                        },
+                        {
+                          text: "かぜ"
+                        },
+                        {
+                          text: "可能"
+                        }
+                      ]
+                    },
+                    {
+                      cells: [
+                        {
+                          text: "03"
+                        },
+                        {
+                          text: "バースト現象の解析No.1"
+                        },
+                        {
+                          text: "攻撃対象をバースト状態にすると戦闘は有利になる。そこで、効率よくバーストを発動させられるような戦闘支援用マテリアを開発できないだろうか。検証のため、データを依頼する。"
+                        },
+                        {
+                          text: "バーストの敵に固有アビリティを当てATBゲージを合計10回ためる"
+                        },
+                        {
+                          text: "10"
+                        },
+                        {
+                          text: "せんせいこうげき"
+                        },
+                        {
+                          text: "可能"
+                        }
+                      ]
+                    },
+                    {
+                      cells: [
+                        {
+                          text: "04"
+                        },
+                        {
+                          text: "バースト現象の解析No.2"
+                        },
+                        {
+                          text: "攻撃対象をバーストさせることにより戦闘意欲が上昇することがわかった。この現象を解析し、マテリアでの再現を目指す。そのためのデータ収集を追加依頼する。"
+                        },
+                        {
+                          text: "敵15種をバーストさせる"
+                        },
+                        {
+                          text: "15"
+                        },
+                        {
+                          text: "ATBブースト"
+                        },
+                        {
+                          text: "不可"
+                        }
+                      ]
+                    }
+                  ],
+                  width: 99,
+                  wide: true
+                }
+              ],
+              bg: "#fff6d8",
+              border: "#e0b000",
+              pad: 10
+            }
+          ],
+          flags: [
+            "request",
+            "deadline"
+          ]
+        },
+        {
+          id: "ch03-09",
+          flag: "request",
+          title: "化けネズミの軍団",
+          detail: "依頼人 アイテム屋\n依頼が出る条件 ワイマーに話しかけクエストを開始する\n出現場所 七番街スラム「居住区」\n出現条件 居住区に発生した4体のウェアラットを全滅させた後、アイテム屋に話しかける\nクリア条件 化けネズミ×2を退治する\n報酬 EASY・NORMAL ハイポーション\nクエスト進行順路\n1アイテム屋から依頼を受ける\n2ウエアラットを全滅させる\n3アイテム屋を訪ねる\n4化けネズミ×2を退治す\nクリア後の変化\n・クエスト「さまよう軍犬」が発生する\n・アイテム屋の品揃えに「ハイポーション」と「ちりょう」マテリアが加わる\n戦闘アドバイス\n化けネズミは素早く走り回るので、単体をロックオンするのが難しい。初めてクリアする時はボタン長押しで範囲攻撃を繰り返し、ATBゲージが溜まったら武器アビリティのラピッドチェインを使っていこう。",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          quest: "quest-doomrat",
+          section: "ch03-sec-mww3tpov",
+          deadline: "CHAPTER3「なんでも屋の仕事」開始後から物資保管庫でジョニーを助け、セブンスヘブン入り口でティファの問いに「はい」と答えるまで",
+          parent: "ch03-s20",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                23,
+                40,
+                37
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "依頼人"
+                    },
+                    {
+                      text: "アイテム屋",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "依頼が出る条件"
+                    },
+                    {
+                      text: "ワイマーに話しかけクエストを開始する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現場所"
+                    },
+                    {
+                      text: "七番街スラム「居住区」",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現条件"
+                    },
+                    {
+                      text: "居住区に発生した4体のウェアラットを全滅させた後、アイテム屋に話しかける",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア条件"
+                    },
+                    {
+                      text: "化けネズミ×2を退治する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "報酬"
+                    },
+                    {
+                      text: "EASY・NORMAL"
+                    },
+                    {
+                      text: "ハイポーション"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1アイテム屋から依頼を受ける",
+                    "2ウエアラットを全滅させる",
+                    "3アイテム屋を訪ねる",
+                    "4化けネズミ×2を退治す"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-03.png",
+                  width: "m",
+                  align: "center",
+                  pct: 100
+                }
+              ]
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "クリア後の変化"
+                },
+                {
+                  type: "divider"
+                },
+                {
+                  type: "text",
+                  html: "・クエスト「さまよう軍犬」が発生する<br>・アイテム屋の品揃えに「ハイポーション」と「ちりょう」マテリアが加わる"
+                }
+              ],
+              bg: "#fff6d8",
+              border: "#e0b000",
+              pad: 12
+            },
+            {
+              type: "list",
+              heading: "戦闘アドバイス",
+              items: [
+                "化けネズミは素早く走り回るので、単体をロックオンするのが難しい。初めてクリアする時はボタン長押しで範囲攻撃を繰り返し、ATBゲージが溜まったら武器アビリティのラピッドチェインを使っていこう。"
+              ],
+              columns: 1
+            }
+          ],
+          flags: [
+            "request",
+            "deadline"
+          ]
+        },
+        {
+          id: "user-mx3qwpis-j92u",
+          flag: "item",
+          detail: "セブンスヘブンに戻り、ティファの店を正面にして、すぐ右の路地へ入る。ピザの看板がかかったクラブハウスの前にいるNPC(操作できないキャラクター)と話す",
+          parent: "ch03-09",
+          section: "ch03-sec-mww3tpov",
+          template: "tpl-mww6bl1t-10",
+          items: [
+            {
+              name: "04バレットのテーマ",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "セブンスヘブンに戻り、ティファの店を正面にして、すぐ右の路地へ入る。ピザの看板がかかったクラブハウスの前にいるNPC(操作できないキャラクター)と話す"
+            }
+          ]
+        },
+        {
+          id: "user-mx3r0qq8-o58a",
+          flag: "item",
+          detail: "ウェアラットがいる場所にある",
+          parent: "ch03-09",
+          section: "ch03-sec-mww3tpov",
+          template: "tpl-chest",
+          items: [
+            {
+              id: "cons-016",
+              qty: 3
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "ウェアラットがいる場所にある"
+            }
+          ]
+        },
+        {
+          id: "user-mwyd7e71-koi3",
+          flag: "request",
+          title: "さまよう軍犬",
+          detail: "依頼人 ワイマー\n依頼が出る条件 クエスト「化けネズミの軍団」をクリアする\n出現場所 七番街スラム「ガレキ通り」\n出現条件 特になし\nクリア条件 ガレキ通りでレイジハウンドを退治する\n報酬 EASY・NORMAL エリクサー\nクエスト進行順路\n1 ワイマーから依頼を受ける\n2 レイジハウンドを攻撃する\n3 ワイマーから事情を聞く\n4 逃走したレイジハウンドを退治する\n5 ワイマーから事情を聞く\n戦闘アドバイス\nクラウドがブレイブモードでガードしつつカウンターを狙い、ネックバイトにつかまったらティファが武器アビリティで反撃すると良いでしょう。常に素早く動き回り、ガード体制でいるとなかなか襲ってこないので、焦って手を出すと激しく反撃される。",
+          deadline: "クエスト「化けネズミの軍団」クリア後から物資保管庫でジョニーを助け、セブンスヘブン入り口でティファの問いに「はい」と答えるまで",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s20",
+          quest: "quest-doomrat",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                23,
+                40,
+                37
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "依頼人"
+                    },
+                    {
+                      text: "ワイマー",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "依頼が出る条件"
+                    },
+                    {
+                      text: "クエスト「化けネズミの軍団」をクリアする",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現場所"
+                    },
+                    {
+                      text: "七番街スラム「ガレキ通り」",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現条件"
+                    },
+                    {
+                      text: "特になし",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア条件"
+                    },
+                    {
+                      text: "ガレキ通りでレイジハウンドを退治する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "報酬"
+                    },
+                    {
+                      text: "EASY・NORMAL"
+                    },
+                    {
+                      text: "エリクサー"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1 ワイマーから依頼を受ける",
+                    "2 レイジハウンドを攻撃する",
+                    "3 ワイマーから事情を聞く",
+                    "4 逃走したレイジハウンドを退治する",
+                    "5 ワイマーから事情を聞く"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-05.png",
+                  width: "m",
+                  align: "center",
+                  pct: 100
+                }
+              ]
+            },
+            {
+              type: "list",
+              heading: "戦闘アドバイス",
+              items: [
+                "クラウドがブレイブモードでガードしつつカウンターを狙い、ネックバイトにつかまったらティファが武器アビリティで反撃すると良いでしょう。常に素早く動き回り、ガード体制でいるとなかなか襲ってこないので、焦って手を出すと激しく反撃される。"
+              ],
+              columns: 1
+            }
+          ],
+          flags: [
+            "request",
+            "deadline"
+          ]
+        },
+        {
+          id: "user-mwydbj18-15ow",
+          flag: "request",
+          title: "消えたトモダチ",
+          detail: "依頼人 ベティ\n依頼が出る条件 MAINSTORYを「なんでも屋の仕事」まで進め、ワイマーに話しかける\nクリア場所 七番街スラム「居住区」\n出現条件 特になし\nクリア条件 3匹の白猫を探す\n報酬 EASY・NORMAL 乙女のキッス\nクエスト進行順路\n1 ベティから事情を聞く\n2 白猫を調べる\n3 白猫を調べる\n4 白猫を調べる\n5 ベティに話しかける\n※2〜4は順不同",
+          deadline: "MAINSTORY「なんでも屋の仕事」でワイマーに話しかけてから、セブンスヘブン入り口でティファの問いに「はい」と答えるまで",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s20",
+          quest: "quest-doomrat",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                23,
+                40,
+                37
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "依頼人"
+                    },
+                    {
+                      text: "ベティ",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "依頼が出る条件"
+                    },
+                    {
+                      text: "MAINSTORYを「なんでも屋の仕事」まで進め、ワイマーに話しかける",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア場所"
+                    },
+                    {
+                      text: "七番街スラム「居住区」",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現条件"
+                    },
+                    {
+                      text: "特になし",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア条件"
+                    },
+                    {
+                      text: "3匹の白猫を探す",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "報酬"
+                    },
+                    {
+                      text: "EASY・NORMAL"
+                    },
+                    {
+                      text: "乙女のキッス"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1 ベティから事情を聞く",
+                    "2 白猫を調べる",
+                    "3 白猫を調べる",
+                    "4 白猫を調べる",
+                    "5 ベティに話しかける",
+                    "※2〜4は順不同"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-02.png",
+                  width: "m",
+                  align: "center"
+                }
+              ]
+            }
+          ],
+          flags: [
+            "request",
+            "deadline"
+          ]
+        },
+        {
+          id: "user-mwydidm1-qrj2",
+          flag: "item",
+          title: "宝箱④",
+          detail: "最後の猫がいる場所の後ろの階段を上るとある",
+          parent: "user-mwydbj18-15ow",
+          section: "ch03-sec-mww3tpov",
+          items: [
+            {
+              id: "cons-012",
+              qty: 1
+            }
+          ],
+          blocks: [
+            {
+              type: "text",
+              html: "最後の猫がいる場所の後ろの階段を上るとある"
+            }
+          ]
+        },
+        {
+          id: "user-mwydjyza-s7x3",
+          flag: "request",
+          title: "廃工場の羽根トカゲ",
+          detail: "依頼人 ジャンク屋\n依頼が出る条件 ワイマーに話しかけクエストを開始する\n出現場所 七番街スラム「タラガ廃工場」\n出現条件 特になし\nクリア条件 タラガ廃工場2ヵ所で羽根トカゲを退治する\n報酬 EASY・NORMAL 500ギル\nクエスト進行順路\n1 ジャンク屋から依頼を受ける\n2 自警団員ナルジンに話しかける\n3 毒消し×2を回収する\n4 「ほのお」マテリアを回収する\n5 羽根トカゲ×1を退治する\n6 鎮静剤×2を回収する\n7 羽根トカゲ×2を退治する\n※3・4は順不同\nクリア後の変化\n・クエスト「墓場からの異物」が発生する\n・ジャンク屋の品揃えが増える\n戦闘アドバイス\nジャンプ攻撃が主体となり、バーストしても下に降りてこないので、魔法攻撃でトドメを打ちたい。その場合、バトルレポート02「属性攻撃の調査No.1」をクリアして、羽根トカゲの弱点属性となる「かぜ」マテリアを購入しておくと良いでしょう。",
+          deadline: "CHAPTER3「なんでも屋の仕事」開始後から物資保管庫でジョニーを助け、セブンスヘブン入り口でティファの問いに「はい」と答えるまで",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s20",
+          quest: "quest-doomrat",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                23,
+                40,
+                37
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "依頼人"
+                    },
+                    {
+                      text: "ジャンク屋",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "依頼が出る条件"
+                    },
+                    {
+                      text: "ワイマーに話しかけクエストを開始する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現場所"
+                    },
+                    {
+                      text: "七番街スラム「タラガ廃工場」",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現条件"
+                    },
+                    {
+                      text: "特になし",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア条件"
+                    },
+                    {
+                      text: "タラガ廃工場2ヵ所で羽根トカゲを退治する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "報酬"
+                    },
+                    {
+                      text: "EASY・NORMAL"
+                    },
+                    {
+                      text: "500ギル"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1 ジャンク屋から依頼を受ける",
+                    "2 自警団員ナルジンに話しかける",
+                    "3 毒消し×2を回収する",
+                    "4 「ほのお」マテリアを回収する",
+                    "5 羽根トカゲ×1を退治する",
+                    "6 鎮静剤×2を回収する",
+                    "7 羽根トカゲ×2を退治する",
+                    "※3・4は順不同"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-04.png",
+                  width: "m",
+                  align: "center",
+                  pct: 100
+                }
+              ]
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "クリア後の変化"
+                },
+                {
+                  type: "divider"
+                },
+                {
+                  type: "text",
+                  html: "・クエスト「墓場からの異物」が発生する<br>・ジャンク屋の品揃えが増える"
+                }
+              ],
+              bg: "#fff6d8",
+              border: "#e0b000",
+              pad: 12
+            },
+            {
+              type: "list",
+              heading: "戦闘アドバイス",
+              items: [
+                "ジャンプ攻撃が主体となり、バーストしても下に降りてこないので、魔法攻撃でトドメを打ちたい。その場合、バトルレポート02「属性攻撃の調査No.1」をクリアして、羽根トカゲの弱点属性となる「かぜ」マテリアを購入しておくと良いでしょう。"
+              ],
+              columns: 1
+            }
+          ],
+          flags: [
+            "request",
+            "deadline"
+          ]
+        },
+        {
+          id: "user-mx379n9a-8gr1",
+          flag: "request",
+          title: "墓場からの異物",
+          detail: "依頼人 グエン\n依頼が出る条件 クエスト「廃工場の羽根トカゲ」をクリアする\n出現場所 七番街スラム「タラガ廃工場」\n出現条件 タラガ工場で「自警団のカギ」を入手する\nクリア条件 ディーングロウを退治する\n報酬 EASY・NORMAL スターブレス\nクエスト進行順路\n1 ジャンク屋に「廃工場の羽根トカゲ」討伐報告する\n2 グエンから依頼を受ける\n3 神羅ボックスを壊して、自警団のカギを入手する\n4 自警団のカギを使用しロックを解除する。\n5 ディーングロウを退治する。",
+          deadline: "クエスト「廃工場の羽根トカゲ」クリア後、セブンスヘブン入り口でティファの問いに「はい」と答えるまで",
+          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
+          parent: "ch03-s20",
+          quest: "quest-doomrat",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "table",
+              header: false,
+              widths: [
+                23,
+                40,
+                37
+              ],
+              heights: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              rows: [
+                {
+                  cells: [
+                    {
+                      text: "依頼人"
+                    },
+                    {
+                      text: "グエン",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "依頼が出る条件"
+                    },
+                    {
+                      text: "クエスト「廃工場の羽根トカゲ」をクリアする",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現場所"
+                    },
+                    {
+                      text: "七番街スラム「タラガ廃工場」",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "出現条件"
+                    },
+                    {
+                      text: "タラガ工場で「自警団のカギ」を入手する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "クリア条件"
+                    },
+                    {
+                      text: "ディーングロウを退治する",
+                      colspan: 2
+                    },
+                    {
+                      skip: true
+                    }
+                  ]
+                },
+                {
+                  cells: [
+                    {
+                      text: "報酬"
+                    },
+                    {
+                      text: "EASY・NORMAL"
+                    },
+                    {
+                      text: "スターブレス"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1 ジャンク屋に「廃工場の羽根トカゲ」討伐報告する",
+                    "2 グエンから依頼を受ける",
+                    "3 神羅ボックスを壊して、自警団のカギを入手する",
+                    "4 自警団のカギを使用しロックを解除する。",
+                    "5 ディーングロウを退治する。"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-06.png",
+                  width: "m",
+                  align: "center",
+                  pct: 100
+                }
+              ]
+            }
+          ],
+          flags: [
+            "request",
+            "deadline"
+          ]
+        },
+        {
+          id: "user-mx3rck37-49xq",
+          flag: "missable",
+          title: "ふたりきりの時間",
+          detail: "七番街で依頼される6個のクエストを全てクリアすると発生するエキストラクエストです。ティファからの質問に対する3択があり、どれか一つを選びます。この回答によってCHAPTER09のコルネオの館で開催される嫁オーディションにティファが着ていく衣装が決定するのです。衣装は「大人っぽいの」「格闘家っぽいの」「異国風なの」の全部で3種類。このクエストをクリアしなかった場合は、「大人っぽいの」の衣装でCHAPTER09に登場することになります。\nクエスト進行順路\n1 マーレからフィルターの交換を頼まれる\n2 クラウドの部屋(202号室)のフィルターを交換しよう\n3 ティファの部屋に入って、ティファに話しかけよう。衣装は「異国風なの」を選択。\n4 マーレに依頼達成の報告をする報 酬三日月チャーム×1",
+          parent: "ch03-s20",
+          section: "ch03-sec-mww3tpov",
+          blocks: [
+            {
+              type: "text",
+              html: "七番街で依頼される6個のクエストを全てクリアすると発生するエキストラクエストです。ティファからの質問に対する3択があり、どれか一つを選びます。この回答によってCHAPTER09のコルネオの館で開催される嫁オーディションにティファが着ていく衣装が決定するのです。衣装は「大人っぽいの」「格闘家っぽいの」「異国風なの」の全部で3種類。このクエストをクリアしなかった場合は、「大人っぽいの」の衣装でCHAPTER09に登場することになります。"
+            },
+            {
+              type: "row",
+              gap: 12,
+              align: "start",
+              justify: "start",
+              wrap: true,
+              children: [
+                {
+                  type: "list",
+                  heading: "クエスト進行順路",
+                  items: [
+                    "1 マーレからフィルターの交換を頼まれる",
+                    "2 クラウドの部屋(202号室)のフィルターを交換しよう",
+                    "3 ティファの部屋に入って、ティファに話しかけよう。衣装は「異国風なの」を選択。",
+                    "4 マーレに依頼達成の報告をする報 酬三日月チャーム×1"
+                  ],
+                  columns: 1
+                },
+                {
+                  type: "image",
+                  src: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03/extra.png",
+                  width: "m",
+                  align: "center"
+                }
+              ]
+            }
+          ]
         },
         {
           id: "ch03-s21",
@@ -2153,135 +3544,199 @@ const ROUTE = {
           title: "人だかりの様子を確認",
           detail: "仕事が終わったら。次の手順は、人だかりの様子を確認。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3tpov"
         },
         {
-          id: "ch03-s22",
+          id: "ch03-s33",
           flag: "story",
-          step: 23,
-          title: "隠れてジョニーの様子を伺い",
-          detail: "動く新羅。次の手順は、隠れてジョニーの様子を伺い。",
+          step: 34,
+          title: "準備を整えて、ジェシーに話しかける",
+          detail: "ジェシーから「イフリート」マテリアを入手します。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s23",
-          flag: "story",
-          step: 24,
-          title: "もう一度、隠れて様子を伺い",
-          detail: "動く新羅。次の手順は、もう一度、隠れて様子を伺い。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s24",
-          flag: "story",
-          step: 25,
-          title: "警備兵の注意をひきつけ、ジョニーを助け",
-          detail: "動く新羅。次の手順は、警備兵の注意をひきつけ、ジョニーを助け。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s25",
-          flag: "story",
-          step: 26,
-          title: "ジョニーに話しかけ",
-          detail: "動く新羅。次の手順は、ジョニーに話しかけ。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s26",
-          flag: "story",
-          step: 27,
-          title: "セブンスヘブンに戻り、報酬を受け取ろう",
-          detail: "動く新羅。次の手順は、セブンスヘブンに戻り、報酬を受け取ろう。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s27",
-          flag: "story",
-          step: 28,
-          title: "ティファの問いかけに答える",
-          detail: "動く新羅。次の手順は、ティファの問いかけに答える。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s28",
-          flag: "story",
-          step: 29,
-          title: "作戦会議で、ダーツを調べる",
-          detail: "作戦会議。作戦会議で、ダーツを調べる。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-17",
-          flag: "optional",
-          title: "ダーツはこの店で遊べる",
-          detail: "的の中央がブル、細い輪がダブルとトリプル。残りが少ないときにリーチの枠へ入れる。ランキングを取る手順は、次の章で店に戻ったときにも残っている。",
-          source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3z6ra",
+          blocks: [
+            {
+              type: "text",
+              html: "ジェシーから「イフリート」マテリアを入手します。"
+            }
+          ],
+          flags: [
+            "story",
+            "item"
+          ],
+          items: [
+            {
+              id: "mat-sm-001",
+              qty: 1
+            }
+          ]
         },
         {
           id: "ch03-18",
           flag: "trophy",
           trophy: "trophy-ch03",
-          title: "この章を終える",
-          detail: "ジェシーと出発すると、なんでも屋の仕事が付く。",
+          title: "なんでも屋の仕事",
+          detail: "ジェシーと出発すると、🏆「なんでも屋の仕事」解除",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
-          parent: "ch03-s28",
-          section: "ch03-sec-1"
-        },
-        {
-          id: "ch03-s29",
-          flag: "story",
-          step: 30,
-          title: "カウンターで待機する1050ギル入手",
-          detail: "作戦会議。次の手順は、カウンターで待機する1050ギル入手。",
-          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          parent: "ch03-s33",
+          section: "ch03-sec-mww3z6ra",
+          blocks: [
+            {
+              type: "text",
+              html: "ジェシーと出発すると、🏆「なんでも屋の仕事」解除"
+            }
+          ]
         },
         {
           id: "ch03-s30",
           flag: "story",
           step: 31,
-          title: "あやしげな男たちの様子を探ろう",
-          detail: "不穏な影。次の手順は、あやしげな男たちの様子を探ろう。",
+          title: "あやしげな男たちの様子を探る",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3yt74"
         },
         {
           id: "ch03-s31",
           flag: "story",
           step: 32,
           title: "あやしげな男たちについて行こう",
-          detail: "不穏な影。次の手順は、あやしげな男たちについて行こう。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3yt74"
         },
         {
           id: "ch03-s32",
           flag: "story",
           step: 33,
           title: "不穏な影で、天望荘へ戻ろう",
-          detail: "不穏な影。不穏な影で、天望荘へ戻ろう。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3yt74"
         },
         {
-          id: "ch03-s33",
+          id: "ch03-s28",
           flag: "story",
-          step: 34,
-          title: "準備を整えて、ジェシーに話しかけ",
-          detail: "ジェシーの依頼。次の手順は、準備を整えて、ジェシーに話しかけ。",
+          step: 29,
+          title: "作戦会議で、ダーツを調べる",
+          detail: "優勝するとレアマテリアが手に入る\nFF7リメイクには、宝箱やショップでは手に入らないマテリアがあります。その中の一つ、「ラッキー」マテリアは、セブンスヘブンの店内で遊べるミニゲーム「ダーツ」に優勝しないと手に入らないレアマテリアです。なぜならダーツで遊べるのはCHAPTER3と、CHAPTER4のみで、そのタイミングを逃すとCHAPTERセレクトができるようになるまで入手できなくなるのです。運も左右する難しいミニゲームですが、優勝するまで頑張ってみましょう。",
           source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
-          section: "ch03-sec-1"
+          section: "ch03-sec-mww3vavj",
+          deadline: "MAIN STORY「作戦会議」開始から、店の外であやしげな男に話しかけるまで。",
+          blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "優勝するとレアマテリアが手に入る"
+                },
+                {
+                  type: "divider"
+                },
+                {
+                  type: "text",
+                  html: "FF7リメイクには、宝箱やショップでは手に入らないマテリアがあります。その中の一つ、「ラッキー」マテリアは、セブンスヘブンの店内で遊べるミニゲーム「ダーツ」に優勝しないと手に入らないレアマテリアです。なぜならダーツで遊べるのはCHAPTER3と、CHAPTER4のみで、そのタイミングを逃すとCHAPTERセレクトができるようになるまで入手できなくなるのです。運も左右する難しいミニゲームですが、優勝するまで頑張ってみましょう。"
+                }
+              ],
+              bg: "#fff6d8",
+              border: "#e0b000",
+              pad: 12
+            }
+          ],
+          flags: [
+            "story",
+            "deadline"
+          ]
+        },
+        {
+          id: "ch03-s29",
+          flag: "story",
+          step: 30,
+          title: "カウンターで待機する。",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3vavj",
+          flags: [
+            "story",
+            "item"
+          ],
+          items: [
+            {
+              name: "1050ギル",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "ch03-s22",
+          flag: "story",
+          step: 23,
+          title: "隠れてジョニーの様子を伺う",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3uh3c"
+        },
+        {
+          id: "ch03-s23",
+          flag: "story",
+          step: 24,
+          title: "もう一度、隠れて様子を伺う",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3uh3c"
+        },
+        {
+          id: "ch03-s24",
+          flag: "story",
+          step: 25,
+          title: "警備兵の注意をひきつけ、ジョニーを助ける",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3uh3c",
+          flags: [
+            "story",
+            "battle"
+          ],
+          enemies: [
+            "e002"
+          ]
+        },
+        {
+          id: "ch03-s25",
+          flag: "story",
+          step: 26,
+          title: "ジョニーに話しかける",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3uh3c"
+        },
+        {
+          id: "ch03-s26",
+          flag: "story",
+          step: 27,
+          title: "セブンスヘブンに戻り、報酬を受け取る",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3uh3c"
+        },
+        {
+          id: "ch03-s27",
+          flag: "story",
+          step: 28,
+          title: "ティファの問いかけに答える",
+          detail: "ティファへの回答は、どれを選んでもストーリーに変更はありません。",
+          source: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03.html",
+          section: "ch03-sec-mww3uh3c",
+          blocks: [
+            {
+              type: "text",
+              html: "ティファへの回答は、どれを選んでもストーリーに変更はありません。"
+            }
+          ]
         }
       ]
+    },
+    {
+      chapterId: "ch-user-mww3z1cu-0",
+      sections: [
+        {
+          id: "ch-user-mww3z1cu-0-sec-1",
+          title: "本章"
+        }
+      ],
+      items: []
     },
     {
       chapterId: "ch04",
