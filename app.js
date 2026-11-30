@@ -500,6 +500,7 @@
       });
     })(kids);
     const questLink = item.quest ? `<button type="button" class="linkish" data-open-quest="${esc(item.quest)}">依頼の詳細</button>` : "";
+    const deadlineNote = (hasFlag(item, "deadline") || hasFlag(item, "missable")) && item.deadline ? `<p class="deadline-note">${esc(item.deadline)}</p>` : "";
     const flags = GuideProgress.cardFlags(item);
     return `<article class="it ${flags.map(flag => "flag-" + esc(flag)).join(" ")}${item.example ? " is-example" : ""}${on ? " done" : ""}${collapsed ? " is-collapsed" : ""}" data-id="${esc(item.id)}">
       <span class="ord">${esc(ord || "")}</span>
@@ -510,12 +511,12 @@
           <div class="ihead-main"><span class="tag-spot" data-tag-spot="${esc(item.id)}">${flagTags(item)}</span>${hasFlag(item, "tips") ? `<span class="hint-mark">${esc(GuideProgress.labelText(cardBook, "hint"))}</span>` : ""}${exampleMark(item)}<span class="it-title" data-edit-text>${esc((headings && headings[item.id]) || item.title || item.id)}</span>${placeLabel(item)}${achievementMark(item)}</div>
           <div class="imeta">
             ${hasFlag(item, "trophy") && item.trophy && trophyById(item.trophy) ? `<span class="tag tone-trophy">${esc(trophyById(item.trophy).name)}</span>` : ""}
-            ${(hasFlag(item, "deadline") || hasFlag(item, "missable")) && item.deadline ? `<span class="deadline-badge">${esc(item.deadline)}</span>` : ""}
             ${questLink}
             <button type="button" class="route-item-toggle" data-toggle-item="${esc(item.id)}" aria-expanded="${collapsed ? "false" : "true"}">${esc(GuideProgress.labelText(cardBook, "detail"))}</button>
             ${mapButton(shownMap(item, section) ? { id: item.id, map: shownMap(item, section) } : null)}
           </div>
         </div>
+        ${deadlineNote}
         <div class="route-item-content"${collapsed ? " hidden" : ""}>
           ${cardBody(item)}
           ${itemLine(item)}
