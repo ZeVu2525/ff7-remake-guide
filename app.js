@@ -1745,6 +1745,12 @@
       <p class="lead">子チャプターの小見出しの、背景と枠の初期色です。チャプターの編集で、区分ごとに変えられます。</p>
       <label class="setting-row"><span>背景</span><input id="callout-bg" type="color" value="${esc(callout.bg)}"></label>
       <label class="setting-row"><span>枠</span><input id="callout-border" type="color" value="${esc(callout.border)}"></label>
+      <h3>アイコン</h3>
+      <p class="lead">文章とリストの見出しの先頭に出せます。ここで足したアイコンは、このブラウザと書き出しに残ります。画像は公開の原稿には入りません。</p>
+      <div id="settings-icons">${(cardBook.customIcons || []).map(icon => `<div class="setting-row"><span>${GuideProgress.leadHtml(icon)}</span><span>${esc(icon.name || GuideProgress.leadIconName(icon))}</span><button type="button" data-icon-delete="${esc(icon.id)}">削除</button></div>`).join("") || "<p>追加したアイコンはまだありません。</p>"}</div>
+      <div class="setting-row"><input id="icon-badge-label" placeholder="バッジの文字" aria-label="バッジの文字"><input id="icon-badge-color" type="color" value="#1677a8" aria-label="バッジの色"><button type="button" id="icon-badge-add">バッジを追加</button></div>
+      <div class="setting-row"><input id="icon-emoji" placeholder="絵文字" aria-label="絵文字" maxlength="8"><button type="button" id="icon-emoji-add">絵文字を追加</button></div>
+      <div class="setting-row"><input id="icon-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" aria-label="アイコン画像"><button type="button" id="icon-file-add">画像を追加</button></div>
       </div>
       <div data-settings-pane="achieve"${settingsHidden("achieve")}>
       <h3>達成表示するタグ</h3>
@@ -2149,6 +2155,70 @@
         return saved;
       }).filter(Boolean);
       setCardBook(next);
+    });
+    bindIconSettings(root);
+  }
+
+  function saveCustomIcon(icon, label) {
+    const next = JSON.parse(JSON.stringify(cardBook));
+    next.customIcons = (next.customIcons || []).concat([icon]);
+    setCardBook(next, label || "アイコン");
+  }
+
+  function bindIconSettings(root) {
+    const badge = document.getElementById("icon-badge-add");
+    if (badge) badge.addEventListener("click", () => {
+      const label = (document.getElementById("icon-badge-label").value || "").trim().slice(0, 12);
+      const color = document.getElementById("icon-badge-color").value || "#1677a8";
+      if (!label) return;
+      saveCustomIcon({ id: "icon-" + Date.now().toString(36), kind: "badge", label: label, name: label, color: color, bg: "#f7f8fa" }, "アイコン追加");
+    });
+    const emoji = document.getElementById("icon-emoji-add");
+    if (emoji) emoji.addEventListener("click", () => {
+      const text = (document.getElementById("icon-emoji").value || "").trim().slice(0, 8);
+      if (!text) return;
+      saveCustomIcon({ id: "icon-" + Date.now().toString(36), kind: "emoji", text: text, name: text }, "アイコン追加");
+    });
+    const fileAdd = document.getElementById("icon-file-add");
+    if (fileAdd) fileAdd.addEventListener("click", () => {
+      const input = document.getElementById("icon-file");
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 40000) {
+        window.alert("アイコン画像は40KB以下にしてください。");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        let src = String(reader.result || "");
+        if (/^data:image\/svg\+xml/.test(src)) {
+          const text = decodeURIComponent(escape(atob(src.split(",")[1] || "")));
+          if (/<script|foreignObject|on\w+\s*=|javascript:/i.test(text)) {
+            window.alert("このSVGは使えません。");
+            return;
+          }
+        }
+        if (!/^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,/.test(src) || src.length > 60000) {
+          window.alert("PNG、JPEG、GIF、WebP、小さなSVGにしてください。");
+          return;
+        }
+        saveCustomIcon({ id: "icon-" + Date.now().toString(36), kind: "image", src: src, name: file.name.replace(/\.[^.]+$/, "").slice(0, 24) || "画像" }, "アイコン追加");
+      };
+      reader.readAsDataURL(file);
+    });
+    root.querySelectorAll("[data-icon-delete]").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-icon-delete");
+        const icon = (cardBook.customIcons || []).find(item => item.id === id);
+        const name = icon ? (icon.name || GuideProgress.leadIconName(icon)) : "このアイコン";
+        const ask = GuideApp.askConfirm ? GuideApp.askConfirm("「" + name + "」をアイコン一覧から消します。すでにカードへ付けたアイコンは残ります。実行しますか？", "削除する") : Promise.resolve(window.confirm("「" + name + "」を削除しますか？"));
+        ask.then(yes => {
+          if (!yes) return;
+          const next = JSON.parse(JSON.stringify(cardBook));
+          next.customIcons = (next.customIcons || []).filter(item => item.id !== id);
+          setCardBook(next, "アイコン削除");
+        });
+      });
     });
   }
 

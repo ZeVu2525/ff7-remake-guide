@@ -760,8 +760,8 @@
     const picked = blockPicks.has(path) ? " checked" : "";
     const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象"${picked}><button type="button" data-block-up="${escapeAttr(path)}" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" aria-label="下へ">↓</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" aria-label="並べ替え">≡</button>${typeSelect}${block.type === "group" ? `<button type="button" data-ungroup="${escapeAttr(path)}">解除</button>` : ""}<button type="button" data-save-template="${escapeAttr(path)}">テンプレートとして保存</button><button type="button" data-save-tips="${escapeAttr(path)}">TIPSテンプレートをこの内容に</button><button type="button" data-del-block="${escapeAttr(path)}" aria-label="消す">✕</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
     let body = "";
-    if (block.type === "text") body = richBox(block.html, block.type);
-    else if (block.type === "list") body = listField(block);
+    if (block.type === "text") body = iconButton(block, path) + richBox(block.html, block.type);
+    else if (block.type === "list") body = iconButton(block, path) + listField(block);
     else if (block.type === "image") body = imageField(block, false);
     else if (block.type === "divider" || block.type === "spacer") body = block.type === "spacer" ? `<div class="blk-layout"><label>高さ<input data-gap type="number" min="4" max="80" value="${block.size || 16}"></label></div>` : "<hr class=\"blk-divider\">";
     else if (block.type === "table") body = sheetEditor(block, path);
@@ -775,7 +775,7 @@
   function paintBlocks() {
     const host = document.getElementById("block-editor");
     if (!host || !editing) return;
-    host.innerHTML = (editing.blocks || []).map((block, index) => blockRow(block, String(index))).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-insert-template="builtin-tips">TIPS</button><button type="button" data-block-group>まとめる</button></p>` + templateBar();
+    host.innerHTML = (editing.blocks || []).map((block, index) => blockRow(block, String(index))).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-insert-template="builtin-tips">TIPS</button><button type="button" data-save-selection>選択中をテンプレートとして保存</button><button type="button" data-block-group>まとめる</button></p>` + templateBar();
     syncBlocks();
     fillLibrarySelects(host);
     if (globalThis.GuideImages) GuideImages.hydrate(host);
@@ -859,6 +859,76 @@
     paintBlocks();
   }
 
+  function iconButton(block, path) {
+    const name = block.icon ? GuideProgress.leadIconName(block.icon) : "なし";
+    return `<p class="blk-icon-row"><button type="button" data-pick-icon="${escapeAttr(path)}">先頭アイコン: ${escapeText(name || "なし")}</button></p>`;
+  }
+
+  function iconChoices() {
+    const custom = (book().customIcons || []).map(icon => Object.assign({ name: icon.name || GuideProgress.leadIconName(icon) }, icon));
+    return GuideProgress.LEAD_ICONS.concat(custom);
+  }
+
+  function openIconPicker(path, anchor) {
+    syncBlocks();
+    const block = blockAt(path);
+    if (!block || (block.type !== "text" && block.type !== "list")) return;
+    const old = document.getElementById("icon-picker");
+    if (old) old.remove();
+    const panel = document.createElement("div");
+    panel.id = "icon-picker";
+    const rect = anchor.getBoundingClientRect();
+    panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 440)) + "px";
+    panel.style.top = Math.min(rect.bottom + 6, window.innerHeight - 280) + "px";
+    const choices = iconChoices();
+    panel.innerHTML = '<button type="button" data-icon-index="-1"><span>なし</span></button>' + choices.map((icon, index) => {
+      const name = icon.name || GuideProgress.leadIconName(icon);
+      return `<button type="button" data-icon-index="${index}">${GuideProgress.leadHtml(icon)}<span>${escapeText(name)}</span></button>`;
+    }).join("");
+    document.body.appendChild(panel);
+    const close = event => {
+      if (event.target.closest && event.target.closest("#icon-picker, [data-pick-icon]")) return;
+      panel.remove();
+      document.removeEventListener("click", close, true);
+    };
+    setTimeout(() => document.addEventListener("click", close, true), 0);
+    panel.addEventListener("click", event => {
+      const choice = event.target.closest("[data-icon-index]");
+      if (!choice) return;
+      const index = Number(choice.getAttribute("data-icon-index"));
+      const icon = index >= 0 ? GuideProgress.normalizeLeadIcon(choices[index]) : null;
+      if (icon) block.icon = icon;
+      else delete block.icon;
+      panel.remove();
+      document.removeEventListener("click", close, true);
+      paintBlocks();
+    });
+  }
+
+  function saveSelectedTemplate() {
+    syncBlocks();
+    const paths = [...blockPicks];
+    if (!paths.length) {
+      window.alert("テンプレートにするブロックにチェックを入れてください。");
+      return;
+    }
+    const parentOf = path => path.indexOf(".") < 0 ? "" : path.slice(0, path.lastIndexOf("."));
+    const parent = parentOf(paths[0]);
+    if (!paths.every(path => parentOf(path) === parent)) {
+      window.alert("同じ階層のブロックを選んでください。");
+      return;
+    }
+    const ordered = paths.slice().sort((a, b) => Number(a.slice(a.lastIndexOf(".") + 1)) - Number(b.slice(b.lastIndexOf(".") + 1)));
+    const blocks = ordered.map(path => blockAt(path)).filter(Boolean);
+    if (!blocks.length) return;
+    const name = window.prompt("テンプレートの名前", blocks.length > 1 ? "選択したブロック" : (blockSummary(blocks[0]) || "まとまり"));
+    if (!name || !String(name).trim()) return;
+    const saved = (book().blockTemplates || []).slice();
+    saved.push({ id: "bt-" + Date.now().toString(36), name: String(name).trim(), blocks: JSON.parse(JSON.stringify(blocks)) });
+    writeBlockTemplates(saved, "ブロックテンプレート");
+    blockPicks.clear();
+  }
+
   function saveBlockTemplate(path) {
     syncBlocks();
     const block = blockAt(path);
@@ -876,7 +946,8 @@
     const name = window.prompt("テンプレートの名前", current.name);
     if (!name || !String(name).trim()) return;
     const saved = (book().blockTemplates || []).filter(entry => entry.id !== id);
-    saved.unshift({ id: id, name: String(name).trim(), block: JSON.parse(JSON.stringify(current.block)) });
+    const blocks = GuideProgress.templateBlocks(current);
+    saved.unshift({ id: id, name: String(name).trim(), blocks: JSON.parse(JSON.stringify(blocks)), block: current.block });
     writeBlockTemplates(saved, "ブロックテンプレート");
   }
 
@@ -910,10 +981,10 @@
   function insertBlockTemplate(id) {
     const item = GuideProgress.blockTemplateList(book()).find(entry => entry.id === id);
     if (!item) return;
-    const copy = GuideProgress.normalizeBlocks([JSON.parse(JSON.stringify(item.block))])[0];
-    if (!copy) return;
+    const copies = GuideProgress.normalizeBlocks(JSON.parse(JSON.stringify(GuideProgress.templateBlocks(item))));
+    if (!copies.length) return;
     syncBlocks();
-    editing.blocks.push(copy);
+    copies.forEach(copy => editing.blocks.push(copy));
     paintBlocks();
   }
 
@@ -1320,6 +1391,10 @@
     if (down) { shiftBlock(down.getAttribute("data-block-down"), 1); return; }
     const saveTemplate = event.target.closest("[data-save-template]");
     if (saveTemplate) { saveBlockTemplate(saveTemplate.getAttribute("data-save-template")); return; }
+    const saveSelection = event.target.closest("[data-save-selection]");
+    if (saveSelection) { saveSelectedTemplate(); return; }
+    const pickIcon = event.target.closest("[data-pick-icon]");
+    if (pickIcon) { openIconPicker(pickIcon.getAttribute("data-pick-icon"), pickIcon); return; }
     const saveTips = event.target.closest("[data-save-tips]");
     if (saveTips) { saveTipsFromBlock(saveTips.getAttribute("data-save-tips")); return; }
     const insertTemplate = event.target.closest("[data-insert-template]");
@@ -1697,6 +1772,30 @@
     document.querySelectorAll(".is-block-before,.is-block-after").forEach(node => node.classList.remove("is-block-before", "is-block-after"));
   }
 
+  function removeBlockGhost() {
+    const ghost = document.getElementById("block-drag-ghost");
+    if (ghost) ghost.remove();
+    document.querySelectorAll(".is-drag-source").forEach(node => node.classList.remove("is-drag-source"));
+  }
+
+  function placeBlockGhost(path, x, y) {
+    const row = document.querySelector('#block-editor [data-block-path="' + path + '"]');
+    if (!row) return;
+    row.classList.add("is-drag-source");
+    let ghost = document.getElementById("block-drag-ghost");
+    if (!ghost) {
+      ghost = row.cloneNode(true);
+      ghost.id = "block-drag-ghost";
+      ghost.classList.remove("is-drag-source");
+      ghost.querySelectorAll("[id]").forEach(item => item.removeAttribute("id"));
+      document.body.appendChild(ghost);
+    }
+    const width = Math.min(Math.max(row.getBoundingClientRect().width, 160), 320);
+    ghost.style.width = width + "px";
+    ghost.style.left = Math.round(x + 16) + "px";
+    ghost.style.top = Math.round(y + 12) + "px";
+  }
+
   function markBlockTarget(clientX, clientY) {
     clearBlockMarks();
     if (!blockDrag) return;
@@ -2050,7 +2149,7 @@
     if (!handle || event.button > 0) return;
     event.preventDefault();
     try { handle.setPointerCapture(event.pointerId); } catch (error) {}
-    blockDrag = { path: handle.getAttribute("data-drag-block"), id: event.pointerId, x: event.clientX, y: event.clientY, before: false };
+    blockDrag = { path: handle.getAttribute("data-drag-block"), id: event.pointerId, x: event.clientX, y: event.clientY, ox: event.clientX, oy: event.clientY, before: false, moved: false };
     document.body.classList.add("is-block-dragging");
     startEdgeScroll(() => blockDrag);
   });
@@ -2058,6 +2157,8 @@
     if (!blockDrag || event.pointerId !== blockDrag.id) return;
     blockDrag.x = event.clientX;
     blockDrag.y = event.clientY;
+    if (!blockDrag.moved && Math.hypot(event.clientX - blockDrag.ox, event.clientY - blockDrag.oy) > 4) blockDrag.moved = true;
+    if (blockDrag.moved) placeBlockGhost(blockDrag.path, event.clientX, event.clientY);
     markBlockTarget(event.clientX, event.clientY);
   });
   function finishBlockDrag() {
@@ -2065,6 +2166,7 @@
     blockDrag = null;
     document.body.classList.remove("is-block-dragging");
     clearBlockMarks();
+    removeBlockGhost();
     if (!current || current.to == null || current.to === current.path || String(current.to).indexOf(current.path + ".") === 0) return;
     syncBlocks();
     const from = takeBlock(editing.blocks, current.path);
@@ -2086,6 +2188,7 @@
     blockDrag = null;
     document.body.classList.remove("is-block-dragging");
     clearBlockMarks();
+    removeBlockGhost();
   });
 
   function gatheredPlaces() {
@@ -2675,6 +2778,7 @@
       blockDrag = null;
       document.body.classList.remove("is-block-dragging");
       clearBlockMarks();
+      removeBlockGhost();
       event.preventDefault();
       return;
     }
