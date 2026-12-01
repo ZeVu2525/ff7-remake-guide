@@ -21,7 +21,7 @@ const GAME = {
     theme: "ff7r-guide-theme",
     backup: "ff7r-guide-state-v1-last-backup"
   },
-  cache: "ff7r-guide-v56",
+  cache: "ff7r-guide-v57",
   cacheFiles: [
     "./",
     "./index.html",
@@ -63,12 +63,10 @@ const GAME = {
   flags: [
     { id: "story", label: "本編", chip: true, tone: "story" },
     { id: "deadline", label: "期限", chip: true, tone: "deadline", band: true },
-    { id: "missable", label: "取り逃し", chip: true, tone: "missable", band: true },
     { id: "request", label: "依頼", chip: true, tone: "request" },
     { id: "optional", label: "任意", chip: true, tone: "optional" },
     { id: "trophy", label: "トロフィー", chip: true, tone: "trophy" },
     { id: "item", label: "アイテム入手", chip: true, tone: "item" },
-    { id: "tips", label: "Tips", chip: true, tone: "tips" },
     { id: "battle", label: "戦闘", chip: true, tone: "battle" }
   ],
   hubs: [

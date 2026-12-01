@@ -36,16 +36,16 @@
 ```js
 {
   id: "ch03-02",
-  flag: "missable",       // story / deadline / missable / request / optional / trophy / item / tips
+  flag: "deadline",       // story / deadline / request / optional / trophy / item / battle
   title: "カードの見出し",
   detail: "自分の言葉で書いた手順。",
-  deadline: "次の章に入る前",  // 期限・取り逃しのとき
+  deadline: "次の章に入る前",  // 期限のとき。見出しの下に出る
   trophy: "trophy-ch03",      // flag が trophy のとき。台帳の id
   source: "https://example.com/page"
 }
 ```
 
-フラグは `data/game.js` の `flags` と揃える。本編は進行、期限と取り逃しは帯に出る。依頼、任意、トロフィー、アイテム入手、Tips は絞り込みのチップになる。
+フラグは `data/game.js` の `flags` と揃える。本編は進行、期限は帯に出る。依頼、任意、トロフィー、アイテム入手、戦闘は絞り込みのチップになる。TIPSはタグではなく、カード本文に入れる囲みのテンプレート。取り逃しは期限にまとめる。編集中の「タグ管理」でタグを追加、変更、削除できる。変更と削除の前に確認する。
 
 トロフィーのカードは `trophy` に台帳の id を書く。そのカードをオンにすると、トロフィー画面の同じ項目もオンになる。カードを外したとき、同じトロフィーを指す別のカードがまだオンなら、台帳はオンのまま残る。台帳を直接オンにしても進行カードは動かない。台帳を直接オフにすると、結んである進行カードも外れる。運命の覇者は、ほかのトロフィーがすべてオンのときだけオンになる。書き出した JSON には、カードとトロフィーの両方が入る。
 
@@ -84,7 +84,7 @@ ID はルートのカードと重ならないようにします。
 | 編集モードの文面 | `ff7r-text-edits-v1` |
 | カード編集の差分 | `ff7r-card-edits-v1` |
 | 表示中の章 | `ff7r-guide-chapter-filter` |
-| オフラインキャッシュ | `ff7r-guide-v56` |
+| オフラインキャッシュ | `ff7r-guide-v57` |
 
 テーマと、リセット前の控えは、同じ `ff7r-` の別キーです。定義は `data/game.js` の `storage` と `cache` にまとめてあります。
 
