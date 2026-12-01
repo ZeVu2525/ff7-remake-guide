@@ -105,7 +105,11 @@
     ".blk-template-bar{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}",
     ".blk-template-bar ul{display:grid;gap:4px;margin:6px 0 0;padding:0;list-style:none}",
     ".blk-template-bar li{display:flex;flex-wrap:wrap;gap:4px;align-items:center}",
-    ".blk-row.is-group{border-left-color:var(--accent)}",
+    ".blk-row.is-group{margin:8px 0;padding:8px;border:3px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,var(--bg2))}",
+    ".blk-row.is-group.is-just-grouped{box-shadow:0 0 0 3px var(--focus)}",
+    ".blk-group-label{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;line-height:1.2}",
+    "html[data-theme='dark'] .blk-group-label,html[data-theme='accent'] .blk-group-label{color:#10202c}",
+    ".blk-note{margin:8px 0 0;color:var(--accent2);font-size:13px;font-weight:700}",
     ".blk-tools button,.blk-add button,.rt-bar button{min-height:28px;padding:1px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);color:inherit;font-size:12px;line-height:1.3;cursor:pointer}",
     ".rt-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}",
     ".rt-pop{position:relative;display:inline-flex}",
@@ -765,7 +769,8 @@
     const nest = block.type === "column" || block.type === "row" || block.type === "container" || block.type === "group" || block.type === "table";
     const collapsed = !!collapsedBlocks[path];
     const picked = blockPicks.has(path) ? " checked" : "";
-    const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象" title="まとめる対象"${picked}><button type="button" data-block-up="${escapeAttr(path)}" title="上へ" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" title="下へ" aria-label="下へ">↓</button><button type="button" data-save-template="${escapeAttr(path)}" title="選択中のブロックをまとめてテンプレとして保存します">テンプレ保存</button><button type="button" data-del-block="${escapeAttr(path)}" title="このブロックを消す" aria-label="消す">削除</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" title="折りたたむ" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" title="ドラッグして移動" aria-label="並べ替え">≡</button>${typeSelect}${block.type === "group" ? `<button type="button" data-ungroup="${escapeAttr(path)}" title="まとまりを解除">解除</button>` : ""}<button type="button" data-save-tips="${escapeAttr(path)}" title="TIPSテンプレートをこの内容に置き換えます">TIPS更新</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
+    const groupMark = block.type === "group" ? `<span class="blk-group-label" title="この中のブロックは一つのまとまりです">まとまり（${(block.children || []).length}件）</span><button type="button" data-ungroup="${escapeAttr(path)}" title="このまとまりを解除して、中のブロックを外に出します">解除</button>` : "";
+    const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象" title="まとめる対象"${picked}>${groupMark}<button type="button" data-block-up="${escapeAttr(path)}" title="上へ" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" title="下へ" aria-label="下へ">↓</button><button type="button" data-save-template="${escapeAttr(path)}" title="選択中のブロックをまとめてテンプレとして保存します">テンプレ保存</button><button type="button" data-del-block="${escapeAttr(path)}" title="このブロックを消す" aria-label="消す">削除</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" title="折りたたむ" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" title="ドラッグして移動" aria-label="並べ替え">≡</button>${typeSelect}<button type="button" data-save-tips="${escapeAttr(path)}" title="TIPSテンプレートをこの内容に置き換えます">TIPS更新</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
     let body = "";
     if (block.type === "text") body = richBox(block.html, block.type, block, path);
     else if (block.type === "list") body = listField(block, path);
@@ -834,7 +839,7 @@
     const host = document.getElementById("block-editor");
     if (!host || !editing) return;
     ensureFlow();
-    host.innerHTML = (editing.flow || []).map(token => flowRow(token)).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-open-templates title="登録済みのテンプレートから追加します">テンプレから追加</button><button type="button" data-block-group title="チェックしたブロックをまとまりにします">まとめる</button></p>`;
+    host.innerHTML = (editing.flow || []).map(token => flowRow(token)).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-open-templates title="登録済みのテンプレートから追加します">テンプレから追加</button><button type="button" data-block-group title="同じ階層で隣り合ったブロックを、一つのまとまりにします">まとめる</button></p>`;
     syncBlocks();
     fillLibrarySelects(host);
     if (globalThis.GuideImages) GuideImages.hydrate(host);
@@ -869,27 +874,87 @@
     for (let index = lo; index <= hi; index += 1) blockPicks.add(parentOf(from) ? parentOf(from) + "." + index : String(index));
   }
 
+  let editorNoteTimer = 0;
+
+  function editorNote(text) {
+    let node = document.getElementById("edit-toast");
+    if (!node) {
+      node = document.createElement("div");
+      node.id = "edit-toast";
+      node.className = "edit-toast";
+      node.setAttribute("role", "status");
+      document.body.appendChild(node);
+    }
+    node.textContent = text;
+    node.hidden = false;
+    clearTimeout(editorNoteTimer);
+    editorNoteTimer = setTimeout(() => { node.hidden = true; }, 2400);
+    const host = document.getElementById("block-editor");
+    if (!host) return;
+    let note = host.querySelector(".blk-note");
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "blk-note";
+      note.setAttribute("role", "status");
+      host.appendChild(note);
+    }
+    note.textContent = text;
+  }
+
+  function pruneBlockPicks() {
+    [...blockPicks].forEach(path => {
+      if (String(path).indexOf("s:") === 0 || !blockAt(path)) blockPicks.delete(path);
+    });
+  }
+
   function groupPickedBlocks() {
     syncBlocks();
+    pruneBlockPicks();
     const paths = [...blockPicks];
-    if (paths.length < 2) return;
+    if (paths.length < 2) {
+      editorNote("2件以上のブロックを選んでください。");
+      return;
+    }
     const parentOf = path => path.indexOf(".") < 0 ? "" : path.slice(0, path.lastIndexOf("."));
     const parent = parentOf(paths[0]);
-    if (!paths.every(path => parentOf(path) === parent)) return;
-    const indexes = paths.map(path => Number(path.slice(path.lastIndexOf(".") + 1))).sort((a, b) => a - b);
-    for (let i = 1; i < indexes.length; i += 1) if (indexes[i] !== indexes[0] + i) return;
-    const spot = parent ? blockAt(parent) : null;
-    const list = parent ? spot && spot.children : editing.blocks;
-    const grouped = GuideProgress.groupBlockRange(list, indexes[0], indexes[indexes.length - 1]);
-    if (!grouped) return;
-    if (parent) spot.children = grouped;
-    else {
-      editing.blocks = grouped;
-      const slots = (editing.flow || []).filter(token => token.startsWith("s:"));
-      editing.flow = editing.blocks.map((_, index) => "b:" + index).concat(slots);
+    if (!paths.every(path => parentOf(path) === parent)) {
+      editorNote("同じ階層のブロックを選んでください。");
+      return;
+    }
+    const indexes = paths.map(path => Number(path.slice(path.lastIndexOf(".") + 1)));
+    let groupedPath = "";
+    if (parent) {
+      const sorted = indexes.slice().sort((a, b) => a - b);
+      for (let i = 1; i < sorted.length; i += 1) {
+        if (sorted[i] !== sorted[0] + i) {
+          editorNote("隣り合ったブロックを選んでください。");
+          return;
+        }
+      }
+      const spot = blockAt(parent);
+      const grouped = spot && GuideProgress.groupBlockRange(spot.children, sorted[0], sorted[sorted.length - 1]);
+      if (!grouped) {
+        editorNote("まとめられませんでした。");
+        return;
+      }
+      spot.children = grouped;
+      groupedPath = parent + "." + sorted[0];
+    } else {
+      ensureFlow();
+      const grouped = GuideProgress.groupRootSelection(editing.blocks, editing.flow, indexes);
+      if (!grouped) {
+        editorNote("隣り合ったブロックを選んでください。");
+        return;
+      }
+      editing.blocks = grouped.blocks;
+      editing.flow = grouped.flow;
+      groupedPath = String(grouped.groupIndex);
     }
     blockPicks.clear();
     paintBlocks();
+    editorNote(paths.length + "件のブロックをまとめました。");
+    const row = document.querySelector('#block-editor [data-block-path="' + groupedPath + '"]');
+    if (row) row.classList.add("is-just-grouped");
   }
 
   function ungroupAt(path) {
@@ -994,17 +1059,11 @@
 
   function saveBlockTemplate(path) {
     syncBlocks();
-    const picked = [...blockPicks].filter(item => item.indexOf("s:") !== 0);
+    pruneBlockPicks();
+    const picked = GuideProgress.templatePickPaths([...blockPicks]);
     let blocks = [];
-    if (picked.length) {
-      const parentOf = item => item.indexOf(".") < 0 ? "" : item.slice(0, item.lastIndexOf("."));
-      const parent = parentOf(picked[0]);
-      if (!picked.every(item => parentOf(item) === parent)) {
-        window.alert("同じ階層のブロックを選んでください。");
-        return;
-      }
-      blocks = picked.slice().sort((a, b) => Number(a.slice(a.lastIndexOf(".") + 1)) - Number(b.slice(b.lastIndexOf(".") + 1))).map(item => blockAt(item)).filter(Boolean);
-    } else {
+    if (picked.length) blocks = picked.map(item => blockAt(item)).filter(Boolean);
+    else {
       const block = blockAt(path);
       if (block) blocks = [block];
     }
@@ -1015,6 +1074,7 @@
     saved.push({ id: "bt-" + Date.now().toString(36), name: String(name).trim(), blocks: JSON.parse(JSON.stringify(blocks)) });
     writeBlockTemplates(saved, "ブロックテンプレート");
     blockPicks.clear();
+    editorNote("テンプレート「" + String(name).trim() + "」を保存しました。");
   }
 
   function openTemplateList(anchor) {
@@ -1033,6 +1093,31 @@
     }).join("");
     panel.innerHTML = `<p class="template-list-title">テンプレ一覧</p>${rows || "<p>テンプレートはまだありません。</p>"}`;
     document.body.appendChild(panel);
+    panel.addEventListener("click", event => {
+      const insertTemplate = event.target.closest("[data-insert-template]");
+      if (insertTemplate) {
+        insertBlockTemplate(insertTemplate.getAttribute("data-insert-template"));
+        panel.remove();
+        return;
+      }
+      const renameTemplate = event.target.closest("[data-rename-template]");
+      if (renameTemplate) {
+        renameBlockTemplate(renameTemplate.getAttribute("data-rename-template"));
+        panel.remove();
+        return;
+      }
+      const deleteTemplate = event.target.closest("[data-delete-template]");
+      if (deleteTemplate) {
+        deleteBlockTemplate(deleteTemplate.getAttribute("data-delete-template"));
+        panel.remove();
+        return;
+      }
+      const resetTemplate = event.target.closest("[data-reset-template]");
+      if (resetTemplate) {
+        resetTipsTemplate();
+        panel.remove();
+      }
+    });
     const close = event => {
       if (event.target.closest && event.target.closest("#template-list, [data-open-templates]")) return;
       panel.remove();
@@ -1572,6 +1657,7 @@
       if (spot && spot.list) {
         if (!spot.parent) removeFlowBlock(spot.index);
         spot.list.splice(spot.index, 1);
+        blockPicks.clear();
       }
       paintBlocks();
       return;
@@ -2467,6 +2553,7 @@
       '<div id="item-picker"></div>',
       `</div>`
     ].join("");
+    blockPicks.clear();
     editing.blocks = freshBlocks(seed);
     editing.flow = GuideProgress.normalizeFlow(seed.flow, editing.blocks.length, GuideProgress.presentSlots(seed)) || GuideProgress.canonicalFlow(editing.blocks.length, GuideProgress.presentSlots(seed));
     editing.flags = GuideProgress.cardFlags(seed);
