@@ -2012,16 +2012,52 @@
     ghost.style.top = Math.round(y + 12) + "px";
   }
 
+  function isRootFlowPath(path) {
+    const value = String(path || "");
+    return value.startsWith("s:") || value.indexOf(".") < 0;
+  }
+
+  function rootFlowPath(path) {
+    const value = String(path || "");
+    if (value.startsWith("s:")) return value;
+    const dot = value.indexOf(".");
+    return dot < 0 ? value : value.slice(0, dot);
+  }
+
   function markBlockTarget(clientX, clientY) {
     clearBlockMarks();
     if (!blockDrag) return;
+    const rows = [...document.querySelectorAll("#block-editor > [data-block-path]")];
+    if (!rows.length) return;
+    const draggingRoot = isRootFlowPath(blockDrag.path);
+    let row = null;
+    let before = false;
     const hit = document.elementFromPoint(clientX, clientY);
-    const row = hit && hit.closest && hit.closest("#block-editor [data-block-path]");
+    const hitRow = hit && hit.closest && hit.closest("#block-editor [data-block-path]");
+    if (hitRow) {
+      const path = draggingRoot ? rootFlowPath(hitRow.getAttribute("data-block-path")) : hitRow.getAttribute("data-block-path");
+      row = draggingRoot ? document.querySelector('#block-editor > [data-block-path="' + path + '"]') : hitRow;
+      if (row) {
+        const rect = row.getBoundingClientRect();
+        before = clientY < rect.top + rect.height / 2;
+      }
+    }
+    if (!row && draggingRoot) {
+      const host = document.getElementById("block-editor");
+      const hostRect = host ? host.getBoundingClientRect() : null;
+      const first = rows[0].getBoundingClientRect();
+      const last = rows[rows.length - 1].getBoundingClientRect();
+      if (hostRect && clientX >= hostRect.left && clientX <= hostRect.right && clientY <= first.top + 12) {
+        row = rows[0];
+        before = true;
+      } else if (hostRect && clientX >= hostRect.left && clientX <= hostRect.right && clientY >= last.bottom - 12) {
+        row = rows[rows.length - 1];
+        before = false;
+      }
+    }
     if (!row) return;
     const path = row.getAttribute("data-block-path");
-    if (!path || path === blockDrag.path || path.indexOf(blockDrag.path + ".") === 0) return;
-    const rect = row.getBoundingClientRect();
-    const before = clientY < rect.top + rect.height / 2;
+    if (!path || path === blockDrag.path || String(path).indexOf(blockDrag.path + ".") === 0) return;
     row.classList.add(before ? "is-block-before" : "is-block-after");
     blockDrag.to = path;
     blockDrag.before = before;
@@ -2384,7 +2420,7 @@
     clearBlockMarks();
     removeBlockGhost();
     if (!current || current.to == null || current.to === current.path || String(current.to).indexOf(current.path + ".") === 0) return;
-    if (String(current.path).indexOf(".") < 0 || String(current.path).startsWith("s:") || String(current.to).startsWith("s:")) {
+    if (isRootFlowPath(current.path) && isRootFlowPath(current.to)) {
       const token = String(current.path).startsWith("s:") ? current.path : "b:" + current.path;
       const target = String(current.to).startsWith("s:") ? current.to : "b:" + current.to;
       moveFlowToken(token, target, current.before);

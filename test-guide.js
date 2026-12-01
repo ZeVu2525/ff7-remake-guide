@@ -12,7 +12,7 @@ assert.deepStrictEqual(errors, [], errors.join("\n"));
 assert.strictEqual(guide.GAME.storage.state, "ff7r-guide-state-v1");
 assert.strictEqual(guide.GAME.storage.textEdits, "ff7r-text-edits-v1");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ff7r-card-edits-v1");
-assert.strictEqual(guide.GAME.cache, "ff7r-guide-v60");
+assert.strictEqual(guide.GAME.cache, "ff7r-guide-v61");
 assert.strictEqual(progress.APP, "ff7r-guide");
 
 const fresh = progress.emptyState();
@@ -1052,6 +1052,25 @@ const many = progress.normalizeBlocks(Array.from({ length: 30 }, (_, index) => (
 assert.strictEqual(many.length, 30);
 assert.deepStrictEqual(progress.normalizeFlow(["s:enemies", "b:0", "b:1"], 2, ["enemies"]), ["s:enemies", "b:0", "b:1"]);
 assert.strictEqual(progress.normalizeFlow(["b:0", "b:1", "s:enemies"], 2, ["enemies"]), null);
+const keptFlow = progress.validateRouteFields({
+  title: "t",
+  detail: "d",
+  flag: "battle",
+  flags: ["battle"],
+  enemies: ["e001"],
+  blocks: [{ type: "text", html: "本文" }],
+  flow: ["s:enemies", "b:0"]
+}, ["battle"], []);
+assert.deepStrictEqual(keptFlow.value.flow, ["s:enemies", "b:0"]);
+const flowBase = { id: "c", title: "t", detail: "d", flag: "battle", enemies: ["e001"] };
+const flowRoute = { main: [{ chapterId: "ch01", items: [flowBase] }] };
+const flowDefs = [{ id: "ch01", title: "Chapter 1" }];
+const flowBook = progress.upsertRouteCard(progress.emptyCardBook(), flowBase, "c", keptFlow.value, "main", "ch01", ["c"], ["c"]);
+assert.deepStrictEqual(progress.mergeTrack(flowRoute, flowDefs, flowBook, "main")[0].items[0].flow, ["s:enemies", "b:0"]);
+const cleared = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", blocks: [{ type: "text", html: "本文" }], flow: null }, ["story"], []);
+assert.strictEqual(cleared.value.flow, null);
+const clearedBook = progress.upsertRouteCard(flowBook, Object.assign({}, flowBase, { flow: ["s:enemies", "b:0"] }), "c", cleared.value, "main", "ch01", ["c"], ["c"]);
+assert.strictEqual(progress.mergeTrack(flowRoute, flowDefs, clearedBook, "main")[0].items[0].flow, undefined);
 assert.ok(editSrc.includes("block-drag-ghost"));
 assert.ok(editSrc.includes("data-pick-icon"));
 assert.ok(appSource.includes("icon-badge-add"));
