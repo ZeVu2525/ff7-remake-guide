@@ -35,6 +35,7 @@
     "#card-edit-dialog input,#card-edit-dialog textarea,#card-edit-dialog select{width:100%;box-sizing:border-box;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:16px/1.45 inherit}",
     "#card-edit-dialog input[type=checkbox]{width:auto;min-height:0;margin-right:8px}",
     "#card-edit-dialog textarea{min-height:120px}",
+    "#card-edit-dialog textarea[data-list-heading]{min-height:0;padding:8px;line-height:1.55}",
     "#card-edit-dialog .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
     "#card-edit-dialog .row button{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);color:var(--fg);font:inherit;cursor:pointer}",
     "#item-picker[hidden]{display:none}",
@@ -579,18 +580,24 @@
     return `<span class="rt-pop"><button type="button" data-rt-menu="${kind}" title="${label}" aria-label="${label}" aria-expanded="false">${icon}</button><span class="rt-menu" hidden>${buttons}</span></span>`;
   }
 
-  function richBox(html, kind) {
+  function iconTrigger(block, path, plain) {
+    const preview = !plain && block && block.icon ? GuideProgress.leadHtml(block.icon) : "◈";
+    return `<button type="button" class="rt-icon" data-pick-icon="${escapeAttr(path)}" title="先頭アイコンを設定" aria-label="先頭アイコンを設定">${preview}</button>`;
+  }
+
+  function richBox(html, kind, block, path) {
     const colors = RICH_COLORS.map(color => `<button type="button" data-rt="color" data-rt-value="${color}" style="background:${color}" aria-label="${color}"></button>`).join("");
     const size = richMenu("size", [["0.85em", "小"], ["1em", "中"], ["1.25em", "大"]]);
     const font = richMenu("font", [["serif", "明朝"], ["monospace", "等幅"]]);
     const face = kind === "callout" ? "blk-callout" : "blk-text";
-    return `<div class="rt-wrap"><div class="rt-bar"><button type="button" data-rt="bold" title="太字"><b>B</b></button><button type="button" data-rt="italic" title="斜体"><i>I</i></button><button type="button" data-rt="underline" title="下線"><u>U</u></button><button type="button" data-rt="strike" title="打消し"><s>S</s></button><button type="button" data-rt="clear" title="書式を消す">書式を消す</button>${size}${font}<label>色 <input type="color" data-rt="color" value="#1d4e89"></label>${colors}<label>背景 <input type="color" data-rt="bg" value="#fff3bf"></label></div><div class="rt-edit ${face}" contenteditable="true">${GuideProgress.sanitizeRich(html || "")}</div></div>`;
+    const lead = block && block.icon ? GuideProgress.leadHtml(block.icon) : "";
+    return `<div class="rt-wrap"><div class="rt-bar"><button type="button" data-rt="bold" title="太字"><b>B</b></button><button type="button" data-rt="italic" title="斜体"><i>I</i></button><button type="button" data-rt="underline" title="下線"><u>U</u></button><button type="button" data-rt="strike" title="打消し"><s>S</s></button>${path ? iconTrigger(block, path) : ""}<button type="button" data-rt="clear" title="書式を消す">消</button>${size}${font}<label>色 <input type="color" data-rt="color" value="#1d4e89"></label>${colors}<label>背景 <input type="color" data-rt="bg" value="#fff3bf"></label></div><div class="rt-line">${lead}<div class="rt-edit ${face}" contenteditable="true">${GuideProgress.sanitizeRich(html || "")}</div></div></div>`;
   }
 
-  function listField(block) {
+  function listField(block, path) {
     const columns = block.columns === 1 || block.columns === 3 ? block.columns : 2;
     return [
-      '<label>見出し<textarea data-list-heading rows="1" placeholder="第一段階で使用するアクション">' + escapeText(block.heading || "") + "</textarea></label>",
+      '<div class="rt-line">' + iconTrigger(block, path, true) + (block.icon ? GuideProgress.leadHtml(block.icon) : "") + '<textarea data-list-heading rows="1" placeholder="見出し">' + escapeText(block.heading || "") + "</textarea></div>",
       '<label>列数<select data-list-cols><option value="1"' + (columns === 1 ? " selected" : "") + '>1列</option><option value="2"' + (columns === 2 ? " selected" : "") + '>2列</option><option value="3"' + (columns === 3 ? " selected" : "") + '>3列</option></select></label>',
       '<label>項目（1行に1つ）<textarea data-list-items rows="6">' + escapeText((block.items || []).join("\n")) + "</textarea></label>"
     ].join("");
@@ -758,10 +765,10 @@
     const nest = block.type === "column" || block.type === "row" || block.type === "container" || block.type === "group" || block.type === "table";
     const collapsed = !!collapsedBlocks[path];
     const picked = blockPicks.has(path) ? " checked" : "";
-    const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象"${picked}><button type="button" data-block-up="${escapeAttr(path)}" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" aria-label="下へ">↓</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" aria-label="並べ替え">≡</button>${typeSelect}${block.type === "group" ? `<button type="button" data-ungroup="${escapeAttr(path)}">解除</button>` : ""}<button type="button" data-save-template="${escapeAttr(path)}">テンプレートとして保存</button><button type="button" data-save-tips="${escapeAttr(path)}">TIPSテンプレートをこの内容に</button><button type="button" data-del-block="${escapeAttr(path)}" aria-label="消す">✕</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
+    const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象" title="まとめる対象"${picked}><button type="button" data-block-up="${escapeAttr(path)}" title="上へ" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" title="下へ" aria-label="下へ">↓</button><button type="button" data-save-template="${escapeAttr(path)}" title="選択中のブロックをまとめてテンプレとして保存します">テンプレ保存</button><button type="button" data-del-block="${escapeAttr(path)}" title="このブロックを消す" aria-label="消す">削除</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" title="折りたたむ" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" title="ドラッグして移動" aria-label="並べ替え">≡</button>${typeSelect}${block.type === "group" ? `<button type="button" data-ungroup="${escapeAttr(path)}" title="まとまりを解除">解除</button>` : ""}<button type="button" data-save-tips="${escapeAttr(path)}" title="TIPSテンプレートをこの内容に置き換えます">TIPS更新</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
     let body = "";
-    if (block.type === "text") body = iconButton(block, path) + richBox(block.html, block.type);
-    else if (block.type === "list") body = iconButton(block, path) + listField(block);
+    if (block.type === "text") body = richBox(block.html, block.type, block, path);
+    else if (block.type === "list") body = listField(block, path);
     else if (block.type === "image") body = imageField(block, false);
     else if (block.type === "divider" || block.type === "spacer") body = block.type === "spacer" ? `<div class="blk-layout"><label>高さ<input data-gap type="number" min="4" max="80" value="${block.size || 16}"></label></div>` : "<hr class=\"blk-divider\">";
     else if (block.type === "table") body = sheetEditor(block, path);
@@ -772,10 +779,62 @@
     return `<div class="blk-row${block.type === "group" ? " is-group" : ""}${collapsed ? " is-collapsed" : ""}" data-block-path="${escapeAttr(path)}" style="margin-left:${depth * 10}px">${tools}${body}</div>`;
   }
 
+  function slotSource() {
+    const deadline = form && form.elements && form.elements.deadline ? form.elements.deadline.value : (editing.deadline || "");
+    const location = form && form.elements && form.elements.location ? form.elements.location.value : (editing.location || "");
+    let map = editing.map || "";
+    try { if (typeof chosenMap === "function") map = chosenMap() || map; } catch (error) {}
+    return {
+      flags: editing.flags || [],
+      items: editing.links || [],
+      enemies: editing.enemies || [],
+      enemyNote: (document.getElementById("enemy-note") && document.getElementById("enemy-note").value) || editing.enemyNote || "",
+      quest: editing.quest || "",
+      location: location,
+      deadline: deadline,
+      map: map
+    };
+  }
+
+  function ensureFlow() {
+    const slots = GuideProgress.presentSlots(slotSource());
+    const wanted = new Set(slots.map(id => "s:" + id));
+    editing.blocks.forEach((_, index) => wanted.add("b:" + index));
+    if (!editing.flow) editing.flow = GuideProgress.canonicalFlow(editing.blocks.length, slots);
+    editing.flow = editing.flow.filter(token => wanted.has(token));
+    editing.blocks.forEach((_, index) => {
+      const token = "b:" + index;
+      if (editing.flow.indexOf(token) >= 0) return;
+      const slotAt = editing.flow.findIndex(item => item.startsWith("s:"));
+      if (slotAt < 0) editing.flow.push(token);
+      else editing.flow.splice(slotAt, 0, token);
+    });
+    slots.forEach(id => {
+      if (editing.flow.indexOf("s:" + id) < 0) editing.flow.push("s:" + id);
+    });
+  }
+
+  function slotRow(id) {
+    const labels = { items: "入手アイテム", enemies: "エネミー情報", quest: "依頼", place: "場所", deadline: "期限", map: "地図" };
+    const token = "s:" + id;
+    return `<div class="blk-row is-slot" data-block-path="${escapeAttr(token)}"><div class="blk-tools"><button type="button" data-block-up="${escapeAttr(token)}" title="上へ" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(token)}" title="下へ" aria-label="下へ">↓</button><button type="button" class="blk-handle" data-drag-block="${escapeAttr(token)}" title="ドラッグして移動" aria-label="並べ替え">≡</button><span class="blk-slot-label">${labels[id] || id}</span></div></div>`;
+  }
+
+  function flowRow(token) {
+    if (String(token).startsWith("b:")) {
+      const index = Number(String(token).slice(2));
+      const block = editing.blocks[index];
+      return block ? blockRow(block, String(index)) : "";
+    }
+    if (String(token).startsWith("s:")) return slotRow(String(token).slice(2));
+    return "";
+  }
+
   function paintBlocks() {
     const host = document.getElementById("block-editor");
     if (!host || !editing) return;
-    host.innerHTML = (editing.blocks || []).map((block, index) => blockRow(block, String(index))).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-insert-template="builtin-tips">TIPS</button><button type="button" data-save-selection>選択中をテンプレートとして保存</button><button type="button" data-block-group>まとめる</button></p>` + templateBar();
+    ensureFlow();
+    host.innerHTML = (editing.flow || []).map(token => flowRow(token)).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-open-templates title="登録済みのテンプレートから追加します">テンプレから追加</button><button type="button" data-block-group title="チェックしたブロックをまとまりにします">まとめる</button></p>`;
     syncBlocks();
     fillLibrarySelects(host);
     if (globalThis.GuideImages) GuideImages.hydrate(host);
@@ -824,7 +883,11 @@
     const grouped = GuideProgress.groupBlockRange(list, indexes[0], indexes[indexes.length - 1]);
     if (!grouped) return;
     if (parent) spot.children = grouped;
-    else editing.blocks = grouped;
+    else {
+      editing.blocks = grouped;
+      const slots = (editing.flow || []).filter(token => token.startsWith("s:"));
+      editing.flow = editing.blocks.map((_, index) => "b:" + index).concat(slots);
+    }
     blockPicks.clear();
     paintBlocks();
   }
@@ -836,12 +899,41 @@
     const next = GuideProgress.ungroupBlock(spot.list, spot.index);
     if (!next) return;
     if (spot.parent) blockAt(spot.parent).children = next;
-    else editing.blocks = next;
+    else {
+      editing.blocks = next;
+      const slots = (editing.flow || []).filter(token => token.startsWith("s:"));
+      editing.flow = editing.blocks.map((_, index) => "b:" + index).concat(slots);
+    }
     paintBlocks();
+  }
+
+  function moveFlowToken(token, target, before) {
+    if (!editing.flow) return;
+    const from = editing.flow.indexOf(token);
+    if (from < 0) return;
+    editing.flow.splice(from, 1);
+    let to = editing.flow.indexOf(target);
+    if (to < 0) {
+      editing.flow.push(token);
+      return;
+    }
+    if (!before) to += 1;
+    editing.flow.splice(to, 0, token);
   }
 
   function shiftBlock(path, delta) {
     syncBlocks();
+    if (String(path).indexOf(".") < 0 || String(path).startsWith("s:")) {
+      ensureFlow();
+      const token = String(path).startsWith("s:") ? path : "b:" + path;
+      const at = editing.flow.indexOf(token);
+      const next = at + delta;
+      if (at < 0 || next < 0 || next >= editing.flow.length) return;
+      const item = editing.flow.splice(at, 1)[0];
+      editing.flow.splice(next, 0, item);
+      paintBlocks();
+      return;
+    }
     const spot = blockListAt(path);
     if (!spot.list) return;
     const next = spot.index + delta;
@@ -857,11 +949,6 @@
     next.blockTemplates = list;
     GuideApp.setCardBook(next, label);
     paintBlocks();
-  }
-
-  function iconButton(block, path) {
-    const name = block.icon ? GuideProgress.leadIconName(block.icon) : "なし";
-    return `<p class="blk-icon-row"><button type="button" data-pick-icon="${escapeAttr(path)}">先頭アイコン: ${escapeText(name || "なし")}</button></p>`;
   }
 
   function iconChoices() {
@@ -905,21 +992,22 @@
     });
   }
 
-  function saveSelectedTemplate() {
+  function saveBlockTemplate(path) {
     syncBlocks();
-    const paths = [...blockPicks];
-    if (!paths.length) {
-      window.alert("テンプレートにするブロックにチェックを入れてください。");
-      return;
+    const picked = [...blockPicks].filter(item => item.indexOf("s:") !== 0);
+    let blocks = [];
+    if (picked.length) {
+      const parentOf = item => item.indexOf(".") < 0 ? "" : item.slice(0, item.lastIndexOf("."));
+      const parent = parentOf(picked[0]);
+      if (!picked.every(item => parentOf(item) === parent)) {
+        window.alert("同じ階層のブロックを選んでください。");
+        return;
+      }
+      blocks = picked.slice().sort((a, b) => Number(a.slice(a.lastIndexOf(".") + 1)) - Number(b.slice(b.lastIndexOf(".") + 1))).map(item => blockAt(item)).filter(Boolean);
+    } else {
+      const block = blockAt(path);
+      if (block) blocks = [block];
     }
-    const parentOf = path => path.indexOf(".") < 0 ? "" : path.slice(0, path.lastIndexOf("."));
-    const parent = parentOf(paths[0]);
-    if (!paths.every(path => parentOf(path) === parent)) {
-      window.alert("同じ階層のブロックを選んでください。");
-      return;
-    }
-    const ordered = paths.slice().sort((a, b) => Number(a.slice(a.lastIndexOf(".") + 1)) - Number(b.slice(b.lastIndexOf(".") + 1)));
-    const blocks = ordered.map(path => blockAt(path)).filter(Boolean);
     if (!blocks.length) return;
     const name = window.prompt("テンプレートの名前", blocks.length > 1 ? "選択したブロック" : (blockSummary(blocks[0]) || "まとまり"));
     if (!name || !String(name).trim()) return;
@@ -929,15 +1017,28 @@
     blockPicks.clear();
   }
 
-  function saveBlockTemplate(path) {
-    syncBlocks();
-    const block = blockAt(path);
-    if (!block) return;
-    const name = window.prompt("テンプレートの名前", blockSummary(block) || "まとまり");
-    if (!name || !String(name).trim()) return;
-    const saved = (book().blockTemplates || []).slice();
-    saved.push({ id: "bt-" + Date.now().toString(36), name: String(name).trim(), block: JSON.parse(JSON.stringify(block)) });
-    writeBlockTemplates(saved, "ブロックテンプレート");
+  function openTemplateList(anchor) {
+    const old = document.getElementById("template-list");
+    if (old) old.remove();
+    const panel = document.createElement("div");
+    panel.id = "template-list";
+    const rect = anchor.getBoundingClientRect();
+    panel.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 360)) + "px";
+    panel.style.top = Math.min(rect.bottom + 6, window.innerHeight - 320) + "px";
+    const rows = GuideProgress.blockTemplateList(book()).map(item => {
+      const extra = item.id === "builtin-tips"
+        ? `<button type="button" data-reset-template="${escapeAttr(item.id)}" title="TIPSテンプレートを初期の囲みに戻します">初期</button>`
+        : `<button type="button" data-delete-template="${escapeAttr(item.id)}" title="このテンプレートを削除">削除</button>`;
+      return `<div class="template-list-row"><button type="button" data-insert-template="${escapeAttr(item.id)}">${escapeText(item.name)}</button><button type="button" data-rename-template="${escapeAttr(item.id)}" title="名前を変える">名前</button>${extra}</div>`;
+    }).join("");
+    panel.innerHTML = `<p class="template-list-title">テンプレ一覧</p>${rows || "<p>テンプレートはまだありません。</p>"}`;
+    document.body.appendChild(panel);
+    const close = event => {
+      if (event.target.closest && event.target.closest("#template-list, [data-open-templates]")) return;
+      panel.remove();
+      document.removeEventListener("click", close, true);
+    };
+    setTimeout(() => document.addEventListener("click", close, true), 0);
   }
 
   function renameBlockTemplate(id) {
@@ -984,7 +1085,10 @@
     const copies = GuideProgress.normalizeBlocks(JSON.parse(JSON.stringify(GuideProgress.templateBlocks(item))));
     if (!copies.length) return;
     syncBlocks();
-    copies.forEach(copy => editing.blocks.push(copy));
+    copies.forEach(copy => {
+      editing.blocks.push(copy);
+      insertFlowBlock(editing.blocks.length - 1);
+    });
     paintBlocks();
   }
 
@@ -1078,13 +1182,33 @@
     }
     syncBlocks();
     const block = makeBlock(type);
-    if (!path) editing.blocks.push(block);
-    else {
+    if (!path) {
+      editing.blocks.push(block);
+      insertFlowBlock(editing.blocks.length - 1);
+    } else {
       const parent = blockAt(path);
       if (!parent || !Array.isArray(parent.children)) return;
       parent.children.push(block);
     }
     paintBlocks();
+  }
+
+  function insertFlowBlock(index) {
+    if (!editing.flow) editing.flow = [];
+    const token = "b:" + index;
+    if (editing.flow.indexOf(token) >= 0) return;
+    const slotAt = editing.flow.findIndex(item => item.startsWith("s:"));
+    if (slotAt < 0) editing.flow.push(token);
+    else editing.flow.splice(slotAt, 0, token);
+  }
+
+  function removeFlowBlock(index) {
+    if (!editing.flow) return;
+    editing.flow = editing.flow.filter(token => token !== "b:" + index).map(token => {
+      if (!token.startsWith("b:")) return token;
+      const at = Number(token.slice(2));
+      return at > index ? "b:" + (at - 1) : token;
+    });
   }
 
   function selectionHtml() {
@@ -1360,7 +1484,10 @@
       syncBlocks();
       const block = makeTable(rows, cols);
       const path = makeTableButton.getAttribute("data-make-table");
-      if (!path) editing.blocks.push(block);
+      if (!path) {
+        editing.blocks.push(block);
+        insertFlowBlock(editing.blocks.length - 1);
+      }
       else {
         const parent = blockAt(path);
         if (!parent || !Array.isArray(parent.children)) return;
@@ -1391,8 +1518,8 @@
     if (down) { shiftBlock(down.getAttribute("data-block-down"), 1); return; }
     const saveTemplate = event.target.closest("[data-save-template]");
     if (saveTemplate) { saveBlockTemplate(saveTemplate.getAttribute("data-save-template")); return; }
-    const saveSelection = event.target.closest("[data-save-selection]");
-    if (saveSelection) { saveSelectedTemplate(); return; }
+    const openTemplates = event.target.closest("[data-open-templates]");
+    if (openTemplates) { openTemplateList(openTemplates); return; }
     const pickIcon = event.target.closest("[data-pick-icon]");
     if (pickIcon) { openIconPicker(pickIcon.getAttribute("data-pick-icon"), pickIcon); return; }
     const saveTips = event.target.closest("[data-save-tips]");
@@ -1442,7 +1569,10 @@
     if (del) {
       syncBlocks();
       const spot = takeBlock(editing.blocks, del.getAttribute("data-del-block"));
-      if (spot && spot.list) spot.list.splice(spot.index, 1);
+      if (spot && spot.list) {
+        if (!spot.parent) removeFlowBlock(spot.index);
+        spot.list.splice(spot.index, 1);
+      }
       paintBlocks();
       return;
     }
@@ -2168,6 +2298,13 @@
     clearBlockMarks();
     removeBlockGhost();
     if (!current || current.to == null || current.to === current.path || String(current.to).indexOf(current.path + ".") === 0) return;
+    if (String(current.path).indexOf(".") < 0 || String(current.path).startsWith("s:") || String(current.to).startsWith("s:")) {
+      const token = String(current.path).startsWith("s:") ? current.path : "b:" + current.path;
+      const target = String(current.to).startsWith("s:") ? current.to : "b:" + current.to;
+      moveFlowToken(token, target, current.before);
+      paintBlocks();
+      return;
+    }
     syncBlocks();
     const from = takeBlock(editing.blocks, current.path);
     const to = takeBlock(editing.blocks, current.to);
@@ -2331,6 +2468,7 @@
       `</div>`
     ].join("");
     editing.blocks = freshBlocks(seed);
+    editing.flow = GuideProgress.normalizeFlow(seed.flow, editing.blocks.length, GuideProgress.presentSlots(seed)) || GuideProgress.canonicalFlow(editing.blocks.length, GuideProgress.presentSlots(seed));
     editing.flags = GuideProgress.cardFlags(seed);
     if (!editing.flags.length) editing.flags = ["story"];
     editing.enemies = GuideProgress.enemyLinks(seed.enemies);
@@ -2556,6 +2694,7 @@
       quest: editing.quest || "",
       items: editing.links || [],
       blocks: editing.blocks,
+      flow: GuideProgress.normalizeFlow(editing.flow, (editing.blocks || []).length, GuideProgress.presentSlots(slotSource())),
       enemies: editing.enemies || [],
       enemyNote: document.getElementById("enemy-note") ? document.getElementById("enemy-note").value : editing.enemyNote || "",
       enemyImage: document.getElementById("enemy-image") ? document.getElementById("enemy-image").value : editing.enemyImage || ""

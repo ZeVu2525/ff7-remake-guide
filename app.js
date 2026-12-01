@@ -508,9 +508,17 @@
         return ui.collapsed[child.id] !== true || walk((kidsMap && kidsMap[child.id]) || [], guardWalk);
       });
     })(kids);
-    const questLink = item.quest ? `<button type="button" class="linkish" data-open-quest="${esc(item.quest)}">依頼の詳細</button>` : "";
+    const blocks = item.blocks && item.blocks.length ? item.blocks : GuideProgress.blocksFromDetail(item.detail);
+    const flow = GuideProgress.normalizeFlow(item.flow, blocks.length, GuideProgress.presentSlots(item));
+    const lastBlock = flow ? flow.reduce((at, token, index) => token.startsWith("b:") ? index : at, -1) : -1;
+    const chromeStays = id => {
+      if (!flow) return true;
+      const at = flow.indexOf("s:" + id);
+      return at < 0 || at > lastBlock;
+    };
+    const questLink = item.quest && chromeStays("quest") ? `<button type="button" class="linkish" data-open-quest="${esc(item.quest)}">依頼の詳細</button>` : "";
     const deadlineText = GuideProgress.deadlineNoteText(item);
-    const deadlineNote = hasFlag(item, "deadline") && deadlineText ? `<p class="deadline-note">${esc(deadlineText)}</p>` : "";
+    const deadlineNote = chromeStays("deadline") && hasFlag(item, "deadline") && deadlineText ? `<p class="deadline-note">${esc(deadlineText)}</p>` : "";
     const flags = GuideProgress.cardFlags(item);
     return `<article class="it ${flags.map(flag => "flag-" + esc(flag)).join(" ")}${item.example ? " is-example" : ""}${on ? " done" : ""}${collapsed ? " is-collapsed" : ""}" data-id="${esc(item.id)}">
       <span class="ord">${esc(ord || "")}</span>
@@ -518,19 +526,17 @@
       ${selectBox(item)}
       <div class="ibody">
         <div class="ihead">
-          <div class="ihead-main"><span class="tag-spot" data-tag-spot="${esc(item.id)}">${flagTags(item)}</span>${exampleMark(item)}<span class="it-title" data-edit-text>${esc((headings && headings[item.id]) || item.title || item.id)}</span>${placeLabel(item)}${achievementMark(item)}</div>
+          <div class="ihead-main"><span class="tag-spot" data-tag-spot="${esc(item.id)}">${flagTags(item)}</span>${exampleMark(item)}<span class="it-title" data-edit-text>${esc((headings && headings[item.id]) || item.title || item.id)}</span>${chromeStays("place") ? placeLabel(item) : ""}${achievementMark(item)}</div>
           <div class="imeta">
             ${hasFlag(item, "trophy") && item.trophy && trophyById(item.trophy) ? `<span class="tag tone-trophy">${esc(trophyById(item.trophy).name)}</span>` : ""}
             ${questLink}
             <button type="button" class="route-item-toggle" data-toggle-item="${esc(item.id)}" aria-expanded="${collapsed ? "false" : "true"}">${esc(GuideProgress.labelText(cardBook, "detail"))}</button>
-            ${mapButton(shownMap(item, section) ? { id: item.id, map: shownMap(item, section) } : null)}
+            ${chromeStays("map") ? mapButton(shownMap(item, section) ? { id: item.id, map: shownMap(item, section) } : null) : ""}
           </div>
         </div>
         ${deadlineNote}
         <div class="route-item-content"${collapsed ? " hidden" : ""}>
-          ${cardBody(item)}
-          ${itemLine(item)}
-          ${enemyLine(item)}
+          ${cardBody(item, section, flow, blocks)}
           ${sourceLine(item.source)}
           ${cardTools(item)}
         </div>
@@ -598,14 +604,45 @@
 
   const bodyMemo = new WeakMap();
 
-  function cardBody(item) {
+  function slotFragment(item, id, section) {
+    if (id === "items") return itemLine(item);
+    if (id === "enemies") return enemyLine(item);
+    if (id === "quest" && item.quest) return `<p class="slot-line"><button type="button" class="linkish" data-open-quest="${esc(item.quest)}">依頼の詳細</button></p>`;
+    if (id === "place") {
+      const label = placeLabel(item);
+      return label ? `<p class="slot-line">${label}</p>` : "";
+    }
+    if (id === "deadline") {
+      const text = GuideProgress.deadlineNoteText(item);
+      return hasFlag(item, "deadline") && text ? `<p class="deadline-note">${esc(text)}</p>` : "";
+    }
+    if (id === "map") {
+      const map = shownMap(item, section);
+      return map ? `<p class="slot-line">${mapButton({ id: item.id, map: map })}</p>` : "";
+    }
+    return "";
+  }
+
+  function cardBody(item, section, flow, blocks) {
     try {
-      if (item && bodyMemo.has(item)) return bodyMemo.get(item);
-      const blocks = item.blocks && item.blocks.length ? item.blocks : GuideProgress.blocksFromDetail(item.detail);
-      const html = GuideProgress.blockHtml(blocks);
-      const body = html ? `<div class="blocks">${html}</div>` : "";
-      if (item) bodyMemo.set(item, body);
-      return body;
+      const list = blocks || (item.blocks && item.blocks.length ? item.blocks : GuideProgress.blocksFromDetail(item.detail));
+      if (!flow) {
+        const html = GuideProgress.blockHtml(list) + itemLine(item) + enemyLine(item);
+        const body = html ? `<div class="blocks">${html}</div>` : "";
+        if (item && bodyMemo) bodyMemo.set(item, body);
+        return body;
+      }
+      const lastBlock = flow.reduce((at, token, index) => token.startsWith("b:") ? index : at, -1);
+      const html = flow.map(token => {
+        if (token.startsWith("b:")) {
+          const index = Number(token.slice(2));
+          return list[index] ? GuideProgress.blockHtml([list[index]], index) : "";
+        }
+        const id = token.slice(2);
+        if ((id === "place" || id === "quest" || id === "map" || id === "deadline") && flow.indexOf(token) > lastBlock) return "";
+        return slotFragment(item, id, section);
+      }).join("");
+      return html ? `<div class="blocks">${html}</div>` : "";
     } catch (error) {
       return '<p class="card-broken">このカードを表示できません。</p>';
     }
