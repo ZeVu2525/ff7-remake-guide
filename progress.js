@@ -1502,6 +1502,24 @@
     return String(value || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   }
 
+  function collapseEntities(value) {
+    let text = String(value || "");
+    for (let pass = 0; pass < 12; pass += 1) {
+      const next = text.replace(/&(?:amp|lt|gt|quot|apos|#0*39|#x0*27|#0*38|#x0*26|#0*60|#x0*3c|#0*62|#x0*3e|#0*34|#x0*22);/gi, entity => {
+        const body = entity.slice(1, -1).toLowerCase().replace(/^#x0+/, "#x").replace(/^#0+/, "#");
+        if (body === "amp" || body === "#38" || body === "#x26") return "&";
+        if (body === "lt" || body === "#60" || body === "#x3c") return "<";
+        if (body === "gt" || body === "#62" || body === "#x3e") return ">";
+        if (body === "quot" || body === "#34" || body === "#x22") return '"';
+        if (body === "apos" || body === "#39" || body === "#x27") return "'";
+        return entity;
+      });
+      if (next === text) return text;
+      text = next;
+    }
+    return text;
+  }
+
   function colorValue(value) {
     const raw = String(value || "").trim();
     const hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
@@ -1553,7 +1571,7 @@
     let match;
     while ((match = re.exec(html))) {
       if (match[0][0] !== "<") {
-        out.push(escapeRichText(match[0]));
+        out.push(escapeRichText(collapseEntities(match[0])));
         continue;
       }
       const name = match[1].toLowerCase();
@@ -1938,7 +1956,7 @@
 
   function tableCell(cell) {
     if (!cell || cell.skip) return { skip: true };
-    const text = String(cell.text != null ? cell.text : (cell.type === "text" ? plainFromHtml(cell.html || "") : "")).replace(/\s+/g, " ").trim().slice(0, 200);
+    const text = collapseEntities(String(cell.text != null ? cell.text : (cell.type === "text" ? plainFromHtml(cell.html || "") : ""))).replace(/\s+/g, " ").trim().slice(0, 200);
     const out = { text: text };
     const rowspan = Math.max(1, Math.min(12, Math.round(Number(cell.rowspan) || 1)));
     const colspan = Math.max(1, Math.min(8, Math.round(Number(cell.colspan) || 1)));
@@ -2402,16 +2420,16 @@
       if (src && !validImageValue(src)) return null;
       const width = ["s", "m", "l", "full"].indexOf(block.width) >= 0 ? block.width : "m";
       const align = ["left", "center", "right"].indexOf(block.align) >= 0 ? block.align : "center";
-      const image = { type: "image", src, caption: String(block.caption || "").slice(0, 200), width, align };
+      const image = { type: "image", src, caption: collapseEntities(String(block.caption || "")).slice(0, 200), width, align };
       const pct = Math.round(Number(block.pct) / 5) * 5;
       if (pct >= 20 && pct <= 100) image.pct = pct;
       if (Number(block.flex) > 0) image.flex = Math.max(1, Math.min(4, Math.round(Number(block.flex))));
       return image;
     }
     if (type === "list") {
-      const heading = String(block.heading || "").replace(/\s+/g, " ").trim();
+      const heading = collapseEntities(String(block.heading || "")).replace(/\s+/g, " ").trim();
       const source = Array.isArray(block.items) ? block.items : String(block.items || "").split("\n");
-      const items = source.map(item => String(item || "").replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 24);
+      const items = source.map(item => collapseEntities(String(item || "")).replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 24);
       const columns = block.columns === 1 || block.columns === 3 ? block.columns : 2;
       if (!heading && !items.length) return null;
       const list = { type: "list", heading, items, columns };
@@ -2660,13 +2678,7 @@
   }
 
   function plainFromHtml(html) {
-    return String(html || "")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, "")
-      .replace(/&quot;/g, '"')
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&");
+    return collapseEntities(String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""));
   }
 
   function plainFromBlocks(blocks) {
