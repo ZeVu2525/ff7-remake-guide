@@ -2922,7 +2922,9 @@
     const blocks = normalizeBlocks(fields && fields.blocks);
     const plain = blocks.length ? plainFromBlocks(blocks) : "";
     const location = placeName(fields && fields.location);
-    return { value: { title, detail: plain || detail, flag, flags, source, deadline, trophy, map, parent, quest, section, template, location, items, blocks, enemies, enemyNote, enemyImage } };
+    const value = { title, detail: plain || detail, flag, flags, source, deadline, trophy, map, parent, quest, section, template, location, items, blocks, enemies, enemyNote, enemyImage };
+    if (Array.isArray(fields.flow) || fields.flow === null) value.flow = fields.flow;
+    return { value };
   }
 
   function validateCatalogFields(fields) {
