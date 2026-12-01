@@ -84,6 +84,18 @@ h1 span{display:block;margin-top:2px;color:#a9bfd0;font-size:13px;font-weight:60
 .edit-hist{flex:0 0 auto;min-width:32px;min-height:28px;margin-left:2px;padding:0 6px;border:1px solid #8fb6cc;border-radius:8px;background:transparent;color:#d5e6f2;font:700 16px/1 inherit;cursor:pointer}
 .edit-hist[hidden]{display:none}
 .edit-hist:disabled{opacity:.35;cursor:default}
+#tag-manager-open{min-width:0;padding:0 8px;font-size:13px}
+#tag-manager{position:fixed;z-index:280;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;background:rgba(2,10,18,.55);box-sizing:border-box}
+#tag-manager[hidden]{display:none}
+#tag-manager form{width:min(720px,100%);max-height:min(86vh,760px);overflow:auto;box-sizing:border-box;padding:16px;border-radius:12px;background:var(--bg2);color:var(--fg)}
+#tag-manager h2{margin:0 0 8px;font-size:20px}
+.tag-manage-row{display:grid;grid-template-columns:auto minmax(8em,1fr) 7.5em auto auto auto;gap:8px;align-items:center;margin:8px 0}
+.tag-manage-row input,.tag-manage-row select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+.tag-manage-row button{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg3);color:inherit;font:inherit;cursor:pointer}
+.tag-manage-row label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+@media(max-width:720px){
+  .tag-manage-row{grid-template-columns:1fr 1fr}
+}
 .edit-toast{position:fixed;z-index:360;left:50%;bottom:84px;transform:translateX(-50%);max-width:min(420px,calc(100% - 24px));padding:10px 14px;border-radius:999px;background:#10202c;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .edit-toast[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.edit-switch i::after{transition:none}}
@@ -506,6 +518,7 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <div class="tabs-shell">
   <nav class="tabs" id="tabs" role="tablist" aria-label="ガイドの画面"></nav>
   <label class="edit-switch"><span>編集</span><input type="checkbox" id="edit-toggle" role="switch" aria-label="編集"><i aria-hidden="true"></i></label>
+  <button type="button" id="tag-manager-open" class="edit-hist" hidden>タグ管理</button>
   <button type="button" id="edit-undo" class="edit-hist" aria-label="元に戻す" hidden disabled>↶</button>
   <button type="button" id="edit-redo" class="edit-hist" aria-label="やり直す" hidden disabled>↷</button>
 </div>
@@ -563,8 +576,12 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
       <li><b>ルート</b> — 章ごとのカード。本編、HARD、INTERmission は別の進行。</li>
       <li><b>依頼、トロフィー、召喚獣、敵の技、マテリア、武器</b> — 台帳。中身は <code>data/catalogs.js</code> に足す。</li>
     </ul>
-    <h3>期限と取り逃し</h3>
-    <p>赤い帯は、今開いている進行の中で、まだ終えていない期限と取り逃しの数。帯を押すと、そのカードだけになる。</p>
+    <h3>期限</h3>
+    <p>赤い帯は、今開いている進行の中で、まだ終えていない期限の数。帯を押すと、そのカードだけになる。期限の文は、見出しの下に折り返して出ます。</p>
+    <h3>TIPS</h3>
+    <p>TIPSはタグではありません。カードの編集で「TIPS」を押すと、囲みのブロックが入ります。テンプレートの内容はあとから変えられます。</p>
+    <h3>タグ</h3>
+    <p>編集中の「タグ管理」で、タグの追加、名前と色の変更、削除ができます。変更と削除の前に、使っているカードの件数を確認します。</p>
     <h3>保存</h3>
     <p>チェックはブラウザの中に残る。別の端末へ移すときは、設定タブの「進行を書き出す」で JSON を保存し、向こうで「進行を読み込む」。GitHub には送られない。</p>
     <h3>編集モード</h3>
@@ -594,23 +611,23 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=ff7r-guide-v56"></script>
-<script src="data/route.js?v=ff7r-guide-v56"></script>
-<script src="data/catalogs.js?v=ff7r-guide-v56"></script>
-<script src="data/maps.js?v=ff7r-guide-v56"></script>
-<script src="data/templates.js?v=ff7r-guide-v56"></script>
-<script src="data/settings.js?v=ff7r-guide-v56"></script>
-<script src="data/images.js?v=ff7r-guide-v56"></script>
-<script src="zip-store.js?v=ff7r-guide-v56"></script>
-<script src="progress.js?v=ff7r-guide-v56"></script>
-<script src="image-library.js?v=ff7r-guide-v56"></script>
+<script src="data/game.js?v=ff7r-guide-v57"></script>
+<script src="data/route.js?v=ff7r-guide-v57"></script>
+<script src="data/catalogs.js?v=ff7r-guide-v57"></script>
+<script src="data/maps.js?v=ff7r-guide-v57"></script>
+<script src="data/templates.js?v=ff7r-guide-v57"></script>
+<script src="data/settings.js?v=ff7r-guide-v57"></script>
+<script src="data/images.js?v=ff7r-guide-v57"></script>
+<script src="zip-store.js?v=ff7r-guide-v57"></script>
+<script src="progress.js?v=ff7r-guide-v57"></script>
+<script src="image-library.js?v=ff7r-guide-v57"></script>
 <script>
 window.FF7R_LAZY = {
-  enemies: "data/enemies.js?v=ff7r-guide-v56",
-  edit: "edit-mode.js?v=ff7r-guide-v56",
-  cards: "card-edit.js?v=ff7r-guide-v56"
+  enemies: "data/enemies.js?v=ff7r-guide-v57",
+  edit: "edit-mode.js?v=ff7r-guide-v57",
+  cards: "card-edit.js?v=ff7r-guide-v57"
 };
 </script>
-<script src="app.js?v=ff7r-guide-v56"></script>
+<script src="app.js?v=ff7r-guide-v57"></script>
 </body>
 </html>

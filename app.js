@@ -1,7 +1,16 @@
 (function () {
   const storage = GAME.storage;
-  const bandFlags = new Set(GAME.flags.filter(flag => flag.band).map(flag => flag.id));
-  const flagById = Object.fromEntries(GAME.flags.map(flag => [flag.id, flag]));
+  function activeTagList() {
+    return GuideProgress.activeTags(cardBook);
+  }
+
+  function bandFlagSet() {
+    return new Set(activeTagList().filter(flag => flag.band).map(flag => flag.id));
+  }
+
+  function flagRecord(flagId) {
+    return activeTagList().find(flag => flag.id === flagId) || null;
+  }
 
   const ui = {
     trackId: "main",
@@ -92,7 +101,7 @@
   }
 
   function currentAchieveTags() {
-    return GuideProgress.achieveTagList(cardBook, (GAME.flags || []).map(flag => flag.id));
+    return GuideProgress.achieveTagList(cardBook, activeTagList().map(flag => flag.id));
   }
 
   function achievementItems(items) {
@@ -274,7 +283,7 @@
   function itemVisible(item) {
     const flags = GuideProgress.cardFlags(item);
     if (ui.flag === "todo" && checked(item.id)) return false;
-    if (ui.flag === "band" && !flags.some(flag => bandFlags.has(flag))) return false;
+    if (ui.flag === "band" && !flags.some(flag => bandFlagSet().has(flag))) return false;
     if (ui.flag !== "all" && ui.flag !== "todo" && ui.flag !== "band" && flags.indexOf(ui.flag) < 0) return false;
     return matchesQuery(item, ui.query);
   }
@@ -288,7 +297,7 @@
   }
 
   function flagTag(flagId) {
-    const flag = flagById[flagId];
+    const flag = flagRecord(flagId);
     if (!flag) return "";
     return `<span class="tag tone-${esc(flag.tone || flag.id)}">${esc(flag.label)}</span>`;
   }
@@ -356,7 +365,7 @@
 
   function renderDash() {
     const items = routeItems(ui.trackId);
-    const summary = GuideProgress.summarize(items, state.checks, [...bandFlags]);
+    const summary = GuideProgress.summarize(items, state.checks, [...bandFlagSet()]);
     const progress = GuideProgress.summarize(achievementItems(items), state.checks, []);
     const track = GAME.tracks.find(item => item.id === ui.trackId);
     const trackLabel = track ? track.label : "";
@@ -366,8 +375,8 @@
     dash.hidden = false;
     dash.className = "dash " + (summary.openBand ? "danger" : "ok");
     dash.innerHTML = summary.openBand
-      ? `<span class="big2">${summary.openBand}</span><span><b>期限・取り逃し</b>が${esc(trackLabel)}に残っている</span><span class="hint">帯を押すと、そのカードだけを表示</span>`
-      : `<span class="big2">0</span><span><b>期限・取り逃し</b>の未チェックはない</span><span class="hint">${esc(trackLabel)}</span>`;
+      ? `<span class="big2">${summary.openBand}</span><span><b>期限</b>が${esc(trackLabel)}に残っている</span><span class="hint">帯を押すと、そのカードだけを表示</span>`
+      : `<span class="big2">0</span><span><b>期限</b>の未チェックはない</span><span class="hint">${esc(trackLabel)}</span>`;
     const pct = progress.total ? Math.round(progress.done / progress.total * 100) : 0;
     document.getElementById("pbar").style.width = pct + "%";
     const bar = document.getElementById("progress");
@@ -500,7 +509,8 @@
       });
     })(kids);
     const questLink = item.quest ? `<button type="button" class="linkish" data-open-quest="${esc(item.quest)}">依頼の詳細</button>` : "";
-    const deadlineNote = (hasFlag(item, "deadline") || hasFlag(item, "missable")) && item.deadline ? `<p class="deadline-note">${esc(item.deadline)}</p>` : "";
+    const deadlineText = GuideProgress.deadlineNoteText(item);
+    const deadlineNote = hasFlag(item, "deadline") && deadlineText ? `<p class="deadline-note">${esc(deadlineText)}</p>` : "";
     const flags = GuideProgress.cardFlags(item);
     return `<article class="it ${flags.map(flag => "flag-" + esc(flag)).join(" ")}${item.example ? " is-example" : ""}${on ? " done" : ""}${collapsed ? " is-collapsed" : ""}" data-id="${esc(item.id)}">
       <span class="ord">${esc(ord || "")}</span>
@@ -508,7 +518,7 @@
       ${selectBox(item)}
       <div class="ibody">
         <div class="ihead">
-          <div class="ihead-main"><span class="tag-spot" data-tag-spot="${esc(item.id)}">${flagTags(item)}</span>${hasFlag(item, "tips") ? `<span class="hint-mark">${esc(GuideProgress.labelText(cardBook, "hint"))}</span>` : ""}${exampleMark(item)}<span class="it-title" data-edit-text>${esc((headings && headings[item.id]) || item.title || item.id)}</span>${placeLabel(item)}${achievementMark(item)}</div>
+          <div class="ihead-main"><span class="tag-spot" data-tag-spot="${esc(item.id)}">${flagTags(item)}</span>${exampleMark(item)}<span class="it-title" data-edit-text>${esc((headings && headings[item.id]) || item.title || item.id)}</span>${placeLabel(item)}${achievementMark(item)}</div>
           <div class="imeta">
             ${hasFlag(item, "trophy") && item.trophy && trophyById(item.trophy) ? `<span class="tag tone-trophy">${esc(trophyById(item.trophy).name)}</span>` : ""}
             ${questLink}
@@ -909,7 +919,7 @@
         ${selectBox(item)}
         <div class="ibody">
           <div class="ihead">
-            <div class="ihead-main">${exampleMark(item)}${item.missable ? '<span class="tag tone-missable">取り逃し</span>' : ""}<span class="it-title">${esc(item.name || item.id)}</span>${placeLabel(item)}${achievementMark(item, hub.catalog)}</div>
+            <div class="ihead-main">${exampleMark(item)}${item.missable ? `<span class="tag tone-deadline">${esc((flagRecord("deadline") || { label: "期限" }).label)}</span>` : ""}<span class="it-title">${esc(item.name || item.id)}</span>${placeLabel(item)}${achievementMark(item, hub.catalog)}</div>
           </div>
           ${item.area ? `<p class="area">${esc(item.area)}${item.intermission && item.area !== "INTERmission" ? " · INTERmission" : ""}</p>` : (item.intermission ? '<p class="area">INTERmission</p>' : "")}
           ${itemObtained(item)}
@@ -1216,7 +1226,7 @@
   function paintFlags() {
     document.querySelectorAll("[data-filter]").forEach(button => {
       const value = button.dataset.filter;
-      const on = ui.flag === "band" ? bandFlags.has(value) : value === ui.flag;
+      const on = ui.flag === "band" ? bandFlagSet().has(value) : value === ui.flag;
       button.classList.toggle("on", on);
       button.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -1228,7 +1238,7 @@
       return `<button type="button" class="chip track${on ? " on" : ""}" data-track="${esc(track.id)}" aria-pressed="${on ? "true" : "false"}">${esc(track.label)}</button>`;
     }).join("");
     const flags = [`<button type="button" class="chip${ui.flag === "all" ? " on" : ""}" data-filter="all" aria-pressed="${ui.flag === "all" ? "true" : "false"}">すべて</button>`]
-      .concat(GAME.flags.filter(flag => flag.chip).map(flag => {
+      .concat(activeTagList().filter(flag => flag.chip).map(flag => {
         const on = ui.flag === flag.id;
         return `<button type="button" class="chip tone-${esc(flag.tone || flag.id)}${on ? " on" : ""}" data-filter="${esc(flag.id)}" aria-pressed="${on ? "true" : "false"}">${esc(flag.label)}</button>`;
       }))
@@ -1266,7 +1276,7 @@
           <label class="chapter-jump">章へ移動<select id="chapter-jump" aria-label="章へ移動"></select></label>
           <button type="button" class="ghost" id="expand" aria-expanded="true">すべて折りたたむ</button>
         </div>
-        <p class="route-safety-key"><span class="red">赤</span>は期限と取り逃し。チェックは、今開いている進行（本編、HARD、INTERmission）ごとに別々に残る。</p>
+        <p class="route-safety-key"><span class="red">赤</span>は期限。チェックは、今開いている進行（本編、HARD、INTERmission）ごとに別々に残る。</p>
         <div class="lookup-count" id="route-count" aria-live="polite"></div>
         <div id="route"></div>
       </section>
@@ -1738,8 +1748,8 @@
       </div>
       <div data-settings-pane="achieve"${settingsHidden("achieve")}>
       <h3>達成表示するタグ</h3>
-      <p class="lead">選んだタグのカードだけ、見出しの右に「達成」「未達成」を出します。進行の数も、このタグが付いたカードだけを数えます。初期値はトロフィー、期限、取り逃し、依頼、アイテム入手です。</p>
-      <div class="achieve-tags">${(GAME.flags || []).map(flag => `<label class="pick-label"><input type="checkbox" data-achieve-tag value="${esc(flag.id)}"${currentAchieveTags().indexOf(flag.id) >= 0 ? " checked" : ""}>${esc(flag.label)}</label>`).join("")}</div>
+      <p class="lead">選んだタグのカードだけ、見出しの右に「達成」「未達成」を出します。進行の数も、このタグが付いたカードだけを数えます。初期値はトロフィー、期限、依頼、アイテム入手です。</p>
+      <div class="achieve-tags">${activeTagList().map(flag => `<label class="pick-label"><input type="checkbox" data-achieve-tag value="${esc(flag.id)}"${currentAchieveTags().indexOf(flag.id) >= 0 ? " checked" : ""}>${esc(flag.label)}</label>`).join("")}</div>
       </div>
       <div data-settings-pane="images"${settingsHidden("images")}>
       <h3>画像ライブラリ</h3>
@@ -2701,17 +2711,19 @@
     }
   }
 
-  function askChapterAdd() {
+  function askConfirm(message, okLabel) {
     const dialog = document.getElementById("confirm-dialog");
     const ok = document.getElementById("confirm-ok");
     const cancel = document.getElementById("confirm-cancel");
     if (!dialog || !dialog.hidden) return Promise.resolve(false);
-    document.getElementById("confirm-text").textContent = "チャプターを追加しますが、よろしいですか？";
+    document.getElementById("confirm-text").textContent = message;
+    ok.textContent = okLabel || "実行する";
     dialog.hidden = false;
     cancel.focus();
     return new Promise(resolve => {
       const finish = yes => {
         dialog.hidden = true;
+        ok.textContent = "追加";
         ok.removeEventListener("click", onOk);
         cancel.removeEventListener("click", onCancel);
         dialog.removeEventListener("keydown", onKey);
@@ -2747,6 +2759,10 @@
       dialog.addEventListener("keydown", onKey);
       dialog.addEventListener("click", onBackdrop);
     });
+  }
+
+  function askChapterAdd() {
+    return askConfirm("チャプターを追加しますが、よろしいですか？", "追加");
   }
 
   const howto = document.getElementById("howto");
@@ -2921,6 +2937,8 @@
       redo.hidden = !editing;
       redo.disabled = !editHistory.redo.length;
     }
+    const tags = document.getElementById("tag-manager-open");
+    if (tags) tags.hidden = !editing;
   }
 
   function editToast(text) {
@@ -3028,6 +3046,11 @@
   loadEditHistory();
   paintUndo();
   document.getElementById("edit-undo").addEventListener("click", () => undoEdit());
+  document.getElementById("tag-manager-open").addEventListener("click", () => {
+    ensureEditors().then(() => {
+      if (globalThis.GuideCardEdit && GuideCardEdit.openTagManager) GuideCardEdit.openTagManager();
+    });
+  });
   document.getElementById("edit-redo").addEventListener("click", () => redoEdit());
   document.addEventListener("keydown", event => {
     if (!cardEditing()) return;
@@ -3056,6 +3079,7 @@
     showHub,
     dropCard,
     getBook: () => cardBook,
+    askConfirm,
     baseItems,
     baseCatalogItems(catalogId) {
       const catalog = CATALOGS[catalogId];

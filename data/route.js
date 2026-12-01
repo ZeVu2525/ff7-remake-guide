@@ -344,7 +344,7 @@ const ROUTE = {
         },
         {
           id: "user-mwrf32bi-mwfr",
-          flag: "tips",
+          flag: "story",
           title: "バレットについて",
           detail: "ここからCHAPTERクリアまでバレットが戦闘に加わります。\n火力としては剣装備のクラウドが勝るのですが、飛行タイプの敵やクラウドの攻撃が届きにくい敵はバレットの攻撃が頼りです。\nまた、バレットは最初から「かいふく」マテリアを装着しているので、クラウドをサポートしていきます。",
           parent: "ch01-s14",
@@ -352,7 +352,7 @@ const ROUTE = {
         },
         {
           id: "user-mwrf7z5e-7lzu",
-          flag: "tips",
+          flag: "story",
           title: "「ぶっぱなす」を積極的に使っていきましょう。",
           detail: "「ぶっぱなす」はATBを消費せずに使用できることができる上、バレットのATB量を1回使用で650増やすことができる。\nまた、敵のHP量も大きく減らすことができる。その代わり、1回使うとエネルギーリロード状態になり、しばらく使用できなくなる。\nボス戦などでぶっぱなすを使用するときは、使うタイミングを図ることになっていく。",
           parent: "ch01-s14",
@@ -587,7 +587,7 @@ const ROUTE = {
         },
         {
           id: "user-mwru7dkf-3ari",
-          flag: "tips",
+          flag: "story",
           title: "爆弾の設定時間について",
           detail: "EASY・CLASSIC・NORMALモードでのプレイには20分か30分の選択肢があります(HARDモードは20分のみ)。20分にしても30分にしてもストーリー進行には影響しませんが、設定した後のバレットのセリフに変化があります。",
           parent: "ch01-s18",
@@ -616,7 +616,7 @@ const ROUTE = {
         },
         {
           id: "ch01-09",
-          flag: "tips",
+          flag: "story",
           title: "第一段階　残りHP100~80%",
           detail: "戦闘開始直後に電磁プレスを使用。近づきすぎるとモロに喰らうので、攻撃が届かないところまで下がった方が良い。その後は物理攻撃はほとんどダメージが当てられず、時間ばかりが経過してクローアームを何度も使用され、体力消耗の一方となるので、サンダー攻撃でHPを減らし、早急に第2段階へ移行させた方が良い。\n第一段階で使用するアクション\n98式機関砲\n電磁フィールド\nジャンプ\n電磁ブレス\nスコーピオンテイル\nクローアーム\nターゲットサーチ\nなぎはらい\n99式小型ミサイル",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter1.html",
@@ -647,7 +647,7 @@ const ROUTE = {
         },
         {
           id: "user-mwrx463j-0flg",
-          flag: "tips",
+          flag: "story",
           title: "第二段階　残りHP79〜49%",
           detail: "第二段階へ移行すると、バリアをはってダメージ倍率を物理「×0.1」、魔法「×0.5」へ、雷弱点、バーストゲージ増加倍率が無効となり、難易度が増してしまう。背部に回ってウィークポイントを攻撃すれば若干第三段階への移行が早まるが、近接攻撃は電磁系攻撃を喰らうリスクがある。ガードや回避した後、ブレイブモードで強撃を使用し、いっきにHPを減らそう。\n第二段階で使用するアクション\n98式機関砲\n電磁フィールド\nジャンプ\n電磁ブレス\nスコーピオンテイル\nクローアーム\nターゲットサーチ\nなぎはらい\n99式小型ミサイル",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter1.html",
@@ -678,7 +678,7 @@ const ROUTE = {
         },
         {
           id: "user-mwrx5p20-rdpn",
-          flag: "tips",
+          flag: "story",
           title: "第三段階　残りHP48〜17%",
           detail: "第三段階に移行すると、テイルレーザーで大打撃を当ててくる。パーティメンバーの残りHPが少ない状態で、モロに喰らうと戦闘不能になるほどの威力なので注意が必要。特に段階が切り変わってすぐは、反対側のフィールドに移動するので、もたもた接近していると二人もろともテイルレーザーを喰らってしまう。この場合は、バレットではなく、クラウドに操作を切り変えて、出現した鉄骨の後ろに避難すると、攻撃を受けることはない。\n第三段階で使用するアクション\n98式機関砲\n電磁フィールド\nジャンプ\n99式小型ミサイル\nテイルレーザー\nテイルショット",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter1.html",
@@ -706,7 +706,7 @@ const ROUTE = {
         },
         {
           id: "user-mwrx7lz3-p7cy",
-          flag: "tips",
+          flag: "story",
           title: "第四段階　残りHP16%以下",
           detail: "第四段階では、敵の動きが少なくなり、自己修復で自分のHPを自動的に回復し出す。この効果はバーストで解除されるが、残りわずかなHPであり、サンダーなどで集中攻撃すればそれほど回復されずに倒す事ができる\n第四段階で使用するアクション\n98式機関砲\n電磁フィールド\nジャンプ\nなぎはらい\nフルバースト\n自己修復",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter1.html",
@@ -885,7 +885,7 @@ const ROUTE = {
         },
         {
           id: "user-mwt3z6l0-43rp",
-          flag: "tips",
+          flag: "story",
           title: "戦闘員とのバトル",
           detail: "戦闘員はやみくもに剣をふるだけではダメージを当てられないばかりか、威力の高い攻撃で反撃され、戦闘不能を繰り返すことになります。\nクラウド、バレットともガードスコーピオン戦の後にしっかりHPを回復しておかないと、ここまできてゲームオーバーにさせられることもあります。\n戦闘員との戦いは駆け引きが必要で、基本、クラウド操作でブレイブモード+ガードでカウンター攻撃が主となります。\nしかしカウンター後に剣を振っているとすかさず攻撃をかわされ、再度反撃を喰らいます。間合いをみて攻撃しないと痛い目に遭うのです。\nバーストできれば楽勝になるので、忍耐強くカウンターを狙ってバーストゲージを上げていきましょう。",
           parent: "ch01-s24",
@@ -1341,7 +1341,7 @@ const ROUTE = {
         },
         {
           id: "user-mwv9aw7p-unbk",
-          flag: "tips",
+          flag: "story",
           title: "盾持ちの敵について",
           detail: "盾を持っている敵についてはファイアで攻撃、またはブレイブモードでのガードからカウンターを狙うと敵を怯ませることができます。",
           parent: "ch02-s06",
@@ -1461,7 +1461,7 @@ const ROUTE = {
         },
         {
           id: "user-mwt7060k-fa3q",
-          flag: "tips",
+          flag: "story",
           title: "エアリスとの会話",
           detail: "エアリスとの会話には選択肢がありますが、どちらを選んでもSTORY進行に変化はありません。",
           parent: "user-mwt6znbm-r6xg",
@@ -1674,7 +1674,7 @@ const ROUTE = {
         },
         {
           id: "user-mwv7zxro-80qc",
-          flag: "tips",
+          flag: "story",
           title: "ハシゴについて",
           detail: "敵を全滅させないとは現れません。また、登っている途中で攻撃されますが放置で大丈夫です。",
           parent: "user-mwv7td2q-7atv",
@@ -2167,7 +2167,7 @@ const ROUTE = {
         },
         {
           id: "ch03-05",
-          flag: "tips",
+          flag: "trophy",
           title: "拘束されたら交代する",
           detail: "ガレキ通りで誰かが拘束されたら、操作を替えてその敵を叩く。はじめて助け出すと、🏆「拘束への一撃」解除",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter3.html",
@@ -2181,7 +2181,6 @@ const ROUTE = {
             }
           ],
           flags: [
-            "tips",
             "trophy"
           ]
         },
@@ -2242,7 +2241,7 @@ const ROUTE = {
         },
         {
           id: "user-mww72dbp-2npc",
-          flag: "tips",
+          flag: "story",
           title: "武器アビリティ習得方法",
           detail: "熟練度ボーナスを獲得するには、所定の条件をクリアする必要があります。\n例えばラピッドチェインは、一度に3体以上の敵にラピッドチェインを発動して当てないと熟練度ボーナスは発生しません。\n終盤に入手する武器ほど条件が厳しくなってくるので、とにかく新しい武器を入手したら装備する、そして武器アビリティを使いこなすことが重要となります。",
           parent: "ch03-s17",
@@ -2317,8 +2316,7 @@ const ROUTE = {
             }
           ],
           flags: [
-            "story",
-            "tips"
+            "story"
           ]
         },
         {
@@ -2461,7 +2459,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-01.png",
+                  src: "maps/jun-q03-01.png",
                   width: "m",
                   align: "center",
                   pct: 100
@@ -2771,7 +2769,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-03.png",
+                  src: "maps/jun-q03-03.png",
                   width: "m",
                   align: "center",
                   pct: 100
@@ -2985,7 +2983,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-05.png",
+                  src: "maps/jun-q03-05.png",
                   width: "m",
                   align: "center",
                   pct: 100
@@ -3141,7 +3139,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-02.png",
+                  src: "maps/jun-q03-02.png",
                   width: "m",
                   align: "center"
                 }
@@ -3310,7 +3308,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-04.png",
+                  src: "maps/jun-q03-04.png",
                   width: "m",
                   align: "center",
                   pct: 100
@@ -3484,7 +3482,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/quest/images/chapter03/q03-06.png",
+                  src: "maps/jun-q03-06.png",
                   width: "m",
                   align: "center",
                   pct: 100
@@ -3499,7 +3497,7 @@ const ROUTE = {
         },
         {
           id: "user-mx3rck37-49xq",
-          flag: "missable",
+          flag: "deadline",
           title: "ふたりきりの時間",
           detail: "七番街で依頼される6個のクエストを全てクリアすると発生するエキストラクエストです。ティファからの質問に対する3択があり、どれか一つを選びます。この回答によってCHAPTER09のコルネオの館で開催される嫁オーディションにティファが着ていく衣装が決定するのです。衣装は「大人っぽいの」「格闘家っぽいの」「異国風なの」の全部で3種類。このクエストをクリアしなかった場合は、「大人っぽいの」の衣装でCHAPTER09に登場することになります。\nクエスト進行順路\n1 マーレからフィルターの交換を頼まれる\n2 クラウドの部屋(202号室)のフィルターを交換しよう\n3 ティファの部屋に入って、ティファに話しかけよう。衣装は「異国風なの」を選択。\n4 マーレに依頼達成の報告をする報 酬三日月チャーム×1",
           parent: "ch03-s20",
@@ -3529,7 +3527,7 @@ const ROUTE = {
                 },
                 {
                   type: "image",
-                  src: "https://finalfantasy-jun-site.com/ff7_remake/story/chapter03/extra.png",
+                  src: "maps/jun-ch03-extra.png",
                   width: "m",
                   align: "center"
                 }
@@ -3768,7 +3766,7 @@ const ROUTE = {
         },
         {
           id: "ch04-02",
-          flag: "tips",
+          flag: "story",
           title: "ジェシーにほめられる走り方",
           detail: "最後に採点され、冗談ではなくほめられるとバイクソルジャーが付く。残りHPを7割以上残した状態で確認できる。途中で回復してもらったり、失敗してやり直したりすると付かない。そのときは最後のセーブからやり直す。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter4.html",
@@ -4134,7 +4132,7 @@ const ROUTE = {
         },
         {
           id: "ch05-03",
-          flag: "tips",
+          flag: "story",
           title: "ダストドーザーはコアを狙う",
           detail: "弱点は雷。部位を壊すとバーストが溜まり、ジェネレーターコアが出る。コアを弱点で叩き、雑魚が増えたら先に片付ける。レールに電流が走るので、線の上では戦わない。変形したあとも装甲を壊してコアを叩く。召喚のゲージが溜まったらここで使うと、盾にもなる。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter5.html",
@@ -4331,7 +4329,7 @@ const ROUTE = {
         },
         {
           id: "ch06-04",
-          flag: "tips",
+          flag: "story",
           title: "ぞくせいの使い方",
           detail: "ぞくせいは、組んだ属性を武器なら攻撃、防具なら耐性に足す。ほのお、れいき、いかずち、かぜが対象で、複数付けたときは最初の属性だけ効く。星が増えると、武器の追加ダメが上がり、防具は半減から無効、吸収へ変わる。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter6ex1.html",
@@ -4704,7 +4702,7 @@ const ROUTE = {
         },
         {
           id: "ch07-03",
-          flag: "tips",
+          flag: "story",
           title: "カッターマシンとエアバスター",
           detail: "カッターマシンは雷。腕を壊すかダメージを積むと倒れるが、一度起きると暴走して倒れにくくなる。エアバスターも雷。大砲は直線なので横へ避け、腕が分離したら本体より先に腕を叩く。掴まれたらバレットに替える。飛ぶようになったらバレットか魔法。手を合わせたら炎、近づいたら近接。制限は30分。勝つとチタンバングル。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter7.html",
@@ -4860,7 +4858,7 @@ const ROUTE = {
         },
         {
           id: "ch08-03",
-          flag: "tips",
+          flag: "story",
           title: "スモッグファクトは倒したあと離れる",
           detail: "弱点は雷。倒した直後に自爆するので、距離を取る。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter8.html",
@@ -5272,7 +5270,7 @@ const ROUTE = {
         },
         {
           id: "ch08-18",
-          flag: "tips",
+          flag: "story",
           title: "ルードは風で、掴みに注意",
           detail: "弱点は風。かかと落としは範囲の蹴り。近づくと掴まれる。HPが減ると地走りと、足元を3回爆発させる攻撃が出る。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter8-2.html",
@@ -5452,7 +5450,7 @@ const ROUTE = {
         },
         {
           id: "ch09-03",
-          flag: "missable",
+          flag: "deadline",
           title: "はんいかはアームの上で取る",
           detail: "3回目のアームで、マテリアの横のコンテナにエアリスを下ろす。先の足場へ運ぶだけだと、はんいかを取りこぼす。",
           deadline: "3回目のアームを終える前",
@@ -5479,7 +5477,7 @@ const ROUTE = {
         },
         {
           id: "ch09-07",
-          flag: "tips",
+          flag: "story",
           title: "ヘルハウスは色で弱点が変わる",
           detail: "受付のあと、炎、氷、雷、風を持っておく。燃えていれば氷、凍っていれば炎、吸い込んでいれば雷、青ければ風。無敵のときは両手を物理で叩く。HPが低いと空から落ちてくるので、大きくダッシュして離れる。勝つと虎のフリーバトルが開く。アイテムは使えず、戦うたびに少し回復する。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter9-2.html",
@@ -5696,7 +5694,7 @@ const ROUTE = {
         },
         {
           id: "ch09-14",
-          flag: "missable",
+          flag: "deadline",
           title: "クラウドの服は依頼を終えた側",
           detail: "白熱スクワットを含むサム側の依頼を終えると青、マム側を終えると白。依頼をせずに扉を進むと黒。一方のリストしか受け取れない。",
           deadline: "手揉み屋の扉で先へ進む前",
@@ -5833,7 +5831,7 @@ const ROUTE = {
         },
         {
           id: "ch10-01",
-          flag: "missable",
+          flag: "deadline",
           title: "先に起こす相手で好感が変わる",
           detail: "地下牢でティファとエアリスのどちらを先に起こすかで、その人の好感が上がる。アプスは炎が通り、氷は通らない。範囲技は名前が出たら離れ、突進はガード、掴まれたら交代する。上に登ったあとのじゃれるは横へ避ける。泥水は水たまりから離れる。HPが半分を切ると激しくなり、下水津波の溜めは炎でバーストさせると止められる。",
           deadline: "二人のどちらを先に起こすか",
@@ -6004,7 +6002,7 @@ const ROUTE = {
         },
         {
           id: "ch10-04",
-          flag: "tips",
+          flag: "story",
           title: "排水ポンプは3回止める",
           detail: "エアリスでバルブを開くと針が動く。ボタンを連打して赤いゲージを伸ばし、針が右に来たところでスティックを下げて赤い範囲で止める。3回成功で終わり、失敗してもやり直せる。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter10.html",
@@ -6125,7 +6123,7 @@ const ROUTE = {
         },
         {
           id: "ch11-03",
-          flag: "tips",
+          flag: "story",
           title: "グロウガイストは姿で攻撃を変える",
           detail: "通常は物理、赤く透けているときは魔法。霊体のときは回復魔法がダメージになる。フェニックスの尾は効果が薄く、エリクサーの方が通る。物を投げる攻撃は機材の陰、範囲の声はしびれる。HPが半分を切ると火の弾が出て、炎のそばはダメージになる。倒すとしょうめつが落ち、エーテルターボを盗める。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter11.html",
@@ -6287,7 +6285,7 @@ const ROUTE = {
         },
         {
           id: "ch11-04",
-          flag: "missable",
+          flag: "deadline",
           title: "エリゴルからストライクロッドを盗む",
           detail: "ボスの前の自販機で準備する。ぬすむを付け、れいきと、空にいるとき用のかぜを持っておく。ストライクロッドは盗む以外にない。空にいるときはジャンプか風でバーストさせ、地上へ下ろす。車輪に物理は弾かれる。槍はコンテナの裏か真下。車輪が壊せるようになったら、そこを叩いてバーストさせる。",
           deadline: "エリゴルを倒す前",
@@ -6462,7 +6460,7 @@ const ROUTE = {
         },
         {
           id: "ch12-03",
-          flag: "tips",
+          flag: "story",
           title: "レノとルードは役割を分ける",
           detail: "レノに弱点はない。ブレイブでガードから反撃し、ヘリは無視してレノを削る。爆撃は進行方向へ避ける。ピラミッドに閉じ込められたら交代し、近くの機雷をアビリティか魔法で壊す。レノがしゃがんだら、ルードを風で落とす。ぞくせいと風を武器に付け、かいふくとはんいかで範囲回復にしてもよい。勝ったあとは30秒でティファのもとへ走る。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter12.html",
@@ -6799,7 +6797,7 @@ const ROUTE = {
         },
         {
           id: "ch13-06",
-          flag: "tips",
+          flag: "story",
           title: "アノニマスは心臓を出す",
           detail: "本体も雑魚のネムレスも氷。雷はネムレスに通りにくい。雑魚を先に片付け、2回目の援軍で2階へ上がれる。触手を壊すと心臓が弱点になる。放電はコンテナの裏。ジャンプはガード。武器に氷を付け、はんいかとれいきで範囲にしてもよい。シヴァがいると楽。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter13.html",
@@ -6916,7 +6914,7 @@ const ROUTE = {
         },
         {
           id: "ch14-02",
-          flag: "missable",
+          flag: "deadline",
           title: "あるきまにあは家の前だけ",
           detail: "あるきまにあはこの場にしか落ちていない。拾って装備し、歩いて変化させる。家を出てすぐに回収する。",
           deadline: "エアリスの家を出た直後",
@@ -7343,7 +7341,7 @@ const ROUTE = {
         },
         {
           id: "ch15-03",
-          flag: "tips",
+          flag: "story",
           title: "ヘリガンナーは雷と風",
           detail: "弱点は雷と風。倒すとマキナバングルが落ちる。上まで登ったら、残りの回復を使ってから挑む。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter15.html",
@@ -7454,7 +7452,7 @@ const ROUTE = {
         },
         {
           id: "ch16-03",
-          flag: "missable",
+          flag: "deadline",
           title: "グランドグラブはティファのあいだだけ",
           detail: "ロビーへ落ちたあと、最初の梯子には登らない。天井を伝った行き止まりにグランドグラブがある。上へ戻ると、この箱には戻れない。",
           deadline: "ティファが上の階へ戻る前",
@@ -7494,7 +7492,7 @@ const ROUTE = {
         },
         {
           id: "ch16-06",
-          flag: "missable",
+          flag: "deadline",
           title: "ハートビートは10000ギル",
           detail: "62階のハットに10000ギルを渡すと、バレットのハートビートがもらえる。この会話でしか手に入らない。この階にいるうちに払う。",
           deadline: "62階を離れる前",
@@ -8307,7 +8305,7 @@ const ROUTE = {
         },
         {
           id: "ch17-04",
-          flag: "tips",
+          flag: "story",
           title: "最上階の三連戦",
           detail: "ジェノバBeatを倒すとミスティークとラッキー。ルーファウスに弱点はない。ハンドレッドガンナーは、飛んでいるあいだの攻撃を避けてから部位を狙う。次の章の仲間は、ここでよく動いた人が残りやすい。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter17-2.html",
@@ -8411,7 +8409,7 @@ const ROUTE = {
         },
         {
           id: "ch18-02",
-          flag: "tips",
+          flag: "story",
           title: "最後の連戦は動いた仲間が残る",
           detail: "終端に自販機とベンチがある。会話のあと、ああと答えると戦闘に入る。リミット、魔法、アイテムをよく使った仲間が、最後のパーティに残りやすい。トドメも数に入る。フィーラーは色の付いた個体を先にバーストさせ、その攻撃が本体に通る。途中でバハムートの姿になるので、重い範囲攻撃の前に倒す。",
           source: "https://blog.rebosoku.com/archives/ff7remake_chapter18.html",

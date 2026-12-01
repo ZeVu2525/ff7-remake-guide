@@ -29,7 +29,7 @@ function validateGuide(guide) {
   if (GAME.storage.state !== "ff7r-guide-state-v1") fail("進行の保存キーが ff7r-guide-state-v1 ではない");
   if (GAME.storage.textEdits !== "ff7r-text-edits-v1") fail("編集の保存キーが ff7r-text-edits-v1 ではない");
   if (GAME.storage.cardEdits !== "ff7r-card-edits-v1") fail("カード編集の保存キーが ff7r-card-edits-v1 ではない");
-  if (GAME.cache !== "ff7r-guide-v56") fail("キャッシュ名が ff7r-guide-v56 ではない");
+  if (GAME.cache !== "ff7r-guide-v57") fail("キャッシュ名が ff7r-guide-v57 ではない");
   const mapFiles = guide.MAP_FILES;
   if (!Array.isArray(mapFiles)) fail("data/maps.js の MAP_FILES が配列ではない");
   else mapFiles.forEach(entry => {
@@ -92,8 +92,9 @@ function validateGuide(guide) {
 
   const flagIds = new Set((GAME.flags || []).map(flag => flag.id));
   const band = new Set((GAME.flags || []).filter(flag => flag.band).map(flag => flag.id));
-  if (!band.has("deadline") || !band.has("missable")) fail("期限と取り逃しが帯の対象になっていない");
-  for (const id of ["trophy", "item", "tips", "battle"]) {
+  if (!band.has("deadline")) fail("期限が帯の対象になっていない");
+  if (flagIds.has("tips") || flagIds.has("missable")) fail("廃止したタグが残っている");
+  for (const id of ["trophy", "item", "battle"]) {
     if (!flagIds.has(id)) fail("フラグがない: " + id);
   }
 
@@ -207,7 +208,7 @@ function validateGuide(guide) {
         if (trackId === "main" && item && item.flag === "story" && Number.isInteger(item.step)) storySteps.push(item.step);
       }
       if (trackId === "main") {
-        if (!storySteps.length) fail(row.chapterId + " に手順カードがない");
+        if (row.items.length && !storySteps.length) fail(row.chapterId + " に手順カードがない");
         storySteps.forEach(step => {
           if (!Number.isInteger(step) || step < 1) fail(row.chapterId + " の手順番号が不正");
         });

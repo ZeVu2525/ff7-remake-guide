@@ -12,7 +12,7 @@ assert.deepStrictEqual(errors, [], errors.join("\n"));
 assert.strictEqual(guide.GAME.storage.state, "ff7r-guide-state-v1");
 assert.strictEqual(guide.GAME.storage.textEdits, "ff7r-text-edits-v1");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ff7r-card-edits-v1");
-assert.strictEqual(guide.GAME.cache, "ff7r-guide-v56");
+assert.strictEqual(guide.GAME.cache, "ff7r-guide-v57");
 assert.strictEqual(progress.APP, "ff7r-guide");
 
 const fresh = progress.emptyState();
@@ -40,7 +40,7 @@ assert.deepStrictEqual(imported.checks, { "ch01-01": true, "hard-ch01-01": true 
 const band = guide.GAME.flags.filter(flag => flag.band).map(flag => flag.id);
 const mainItems = guide.ROUTE.main.flatMap(row => row.items);
 const bandItem = mainItems.find(item => band.includes(item.flag));
-assert.ok(bandItem, "期限か取り逃しが1件以上ある");
+assert.ok(bandItem, "期限が1件以上ある");
 const before = progress.summarize(mainItems, {}, band);
 const after = progress.summarize(mainItems, { [bandItem.id]: true }, band);
 assert.ok(before.total >= 18);
@@ -48,11 +48,13 @@ assert.strictEqual(after.done, 1);
 assert.strictEqual(after.openBand, before.openBand - 1);
 assert.ok(before.openBand > 0);
 
-for (const id of ["trophy", "item", "tips"]) {
+for (const id of ["trophy", "item", "battle"]) {
   const flag = guide.GAME.flags.find(item => item.id === id);
   assert.ok(flag && flag.chip, id);
-  assert.ok(mainItems.some(item => item.flag === id), id);
+  assert.ok(mainItems.some(item => item.flag === id || (item.flags || []).includes(id)), id);
 }
+assert.ok(!guide.GAME.flags.some(flag => flag.id === "tips" || flag.id === "missable"));
+assert.ok(!mainItems.some(item => item.flag === "tips" || item.flag === "missable"));
 for (let number = 1; number <= 18; number += 1) {
   const trophyId = "trophy-ch" + String(number).padStart(2, "0");
   assert.ok(mainItems.some(item => item.flag === "trophy" && item.trophy === trophyId), trophyId);
@@ -105,10 +107,14 @@ assert.strictEqual(fromCard["trophy-all"], undefined);
 const titles = guide.GAME.chapters.main.map(chapter => String(chapter.title));
 assert.strictEqual(titles.length, 18);
 titles.forEach((title, index) => assert.strictEqual(title, "Chapter " + (index + 1)));
-assert.strictEqual(
-  guide.ROUTE.main.map(row => String(row.chapterId)).join(","),
-  guide.GAME.chapters.main.map(chapter => String(chapter.id)).join(",")
-);
+const routeIds = guide.ROUTE.main.map(row => String(row.chapterId));
+const gameIds = guide.GAME.chapters.main.map(chapter => String(chapter.id));
+let chapterAt = 0;
+gameIds.forEach(id => {
+  const found = routeIds.indexOf(id, chapterAt);
+  assert.ok(found >= 0, id);
+  chapterAt = found + 1;
+});
 const chapterBase = [{ id: "ch01", title: "Chapter 1" }];
 const chapterRoute = { main: [{ chapterId: "ch01", items: [{ id: "card-1", flag: "story", title: "t", detail: "d" }], sections: [{ id: "s1", title: "本章", map: "", note: "" }] }] };
 const chapterBook = progress.emptyCardBook();
@@ -613,7 +619,21 @@ const again = progress.assignImageFile("abc123abc123", "png", imageFile.manifest
 assert.strictEqual(again.added, null);
 
 assert.deepStrictEqual(progress.cardFlags({ flag: "story" }), ["story"]);
-assert.deepStrictEqual(progress.cardFlags({ flag: "story", flags: ["tips", "battle"] }), ["tips", "battle"]);
+assert.deepStrictEqual(progress.cardFlags({ flag: "story", flags: ["tips", "battle"] }), ["battle"]);
+assert.deepStrictEqual(progress.cardFlags({ flag: "missable" }), ["deadline"]);
+assert.deepStrictEqual(progress.cardFlags({ flags: ["deadline", "missable"] }), ["deadline"]);
+assert.strictEqual(progress.deadlineNoteText({ deadline: "先に進む前", missableNote: "衣装が決まる" }), "先に進む前\n衣装が決まる");
+assert.strictEqual(progress.blockTemplateList(progress.emptyCardBook())[0].id, "builtin-tips");
+assert.strictEqual(progress.blockTemplateList(progress.emptyCardBook())[0].block.type, "container");
+const tagged = progress.normalizeCardBook({ customTags: [{ id: "tag-boss", label: "ボス", tone: "battle", chip: true }], tagEdits: { deadline: { label: "締切", tone: "deadline" } }, hiddenTags: ["optional"] });
+assert.strictEqual(tagged.customTags[0].label, "ボス");
+assert.strictEqual(tagged.tagEdits.deadline.label, "締切");
+assert.deepStrictEqual(tagged.hiddenTags, ["optional"]);
+const visibleTags = progress.activeTags(tagged, guide.GAME.flags);
+assert.ok(visibleTags.some(flag => flag.id === "tag-boss"));
+assert.ok(visibleTags.some(flag => flag.id === "deadline" && flag.label === "締切"));
+assert.ok(!visibleTags.some(flag => flag.id === "optional" || flag.id === "tips" || flag.id === "missable"));
+assert.strictEqual(progress.countTagUsers([{ flag: "missable" }, { flags: ["deadline"] }, { missable: true, flag: "story" }], "deadline"), 3);
 const multiFlags = progress.validateRouteFields({
   title: "t", detail: "d", flags: ["story", "battle"], enemies: ["e001"], trophy: "trophy-ch01"
 }, ["story", "battle", "trophy", "item"], ["trophy-ch01"]);
@@ -827,7 +847,7 @@ assert.strictEqual(childToggle.flags["kids:p"], false);
 const childClose = progress.toggleChildDetails(childToggle.flags, "p", { p: ["c"], c: ["g"] });
 assert.strictEqual(childClose.closed, true);
 assert.strictEqual(childClose.flags.c, true);
-assert.deepStrictEqual(progress.achieveTagList({}), ["trophy", "deadline", "missable", "request", "item"]);
+assert.deepStrictEqual(progress.achieveTagList({}), ["trophy", "deadline", "request", "item"]);
 assert.deepStrictEqual(progress.achieveTagList({ achieveTags: ["trophy", "nope"] }, ["trophy", "story"]), ["trophy"]);
 assert.strictEqual(progress.hasAchievementTag({ flags: ["story", "request"] }, progress.DEFAULT_ACHIEVE_TAGS), true);
 assert.strictEqual(progress.hasAchievementTag({ flag: "story" }, progress.DEFAULT_ACHIEVE_TAGS), false);

@@ -758,7 +758,7 @@
     const nest = block.type === "column" || block.type === "row" || block.type === "container" || block.type === "group" || block.type === "table";
     const collapsed = !!collapsedBlocks[path];
     const picked = blockPicks.has(path) ? " checked" : "";
-    const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象"${picked}><button type="button" data-block-up="${escapeAttr(path)}" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" aria-label="下へ">↓</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" aria-label="並べ替え">≡</button>${typeSelect}${block.type === "group" ? `<button type="button" data-ungroup="${escapeAttr(path)}">解除</button>` : ""}<button type="button" data-save-template="${escapeAttr(path)}">テンプレートとして保存</button><button type="button" data-del-block="${escapeAttr(path)}" aria-label="消す">✕</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
+    const tools = `<div class="blk-tools"><input type="checkbox" data-block-pick="${escapeAttr(path)}" aria-label="まとめる対象"${picked}><button type="button" data-block-up="${escapeAttr(path)}" aria-label="上へ">↑</button><button type="button" data-block-down="${escapeAttr(path)}" aria-label="下へ">↓</button>${nest ? `<button type="button" data-collapse-block="${escapeAttr(path)}" aria-label="折りたたむ">${collapsed ? "▸" : "▾"}</button>` : ""}<button type="button" class="blk-handle" data-drag-block="${escapeAttr(path)}" aria-label="並べ替え">≡</button>${typeSelect}${block.type === "group" ? `<button type="button" data-ungroup="${escapeAttr(path)}">解除</button>` : ""}<button type="button" data-save-template="${escapeAttr(path)}">テンプレートとして保存</button><button type="button" data-save-tips="${escapeAttr(path)}">TIPSテンプレートをこの内容に</button><button type="button" data-del-block="${escapeAttr(path)}" aria-label="消す">✕</button>${collapsed ? `<span class="blk-summary">${escapeText(blockSummary(block))}</span>` : ""}</div>`;
     let body = "";
     if (block.type === "text") body = richBox(block.html, block.type);
     else if (block.type === "list") body = listField(block);
@@ -775,7 +775,7 @@
   function paintBlocks() {
     const host = document.getElementById("block-editor");
     if (!host || !editing) return;
-    host.innerHTML = (editing.blocks || []).map((block, index) => blockRow(block, String(index))).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-block-group>まとめる</button></p>` + templateBar();
+    host.innerHTML = (editing.blocks || []).map((block, index) => blockRow(block, String(index))).join("") + `<p class="blk-add">${addButtons("")}<button type="button" data-insert-template="builtin-tips">TIPS</button><button type="button" data-block-group>まとめる</button></p>` + templateBar();
     syncBlocks();
     fillLibrarySelects(host);
     if (globalThis.GuideImages) GuideImages.hydrate(host);
@@ -784,9 +784,12 @@
   }
 
   function templateBar() {
-    const saved = book().blockTemplates || [];
-    const rows = saved.map(item => `<li><button type="button" data-insert-template="${escapeAttr(item.id)}">${escapeText(item.name)}</button><button type="button" data-rename-template="${escapeAttr(item.id)}">名前</button><button type="button" data-delete-template="${escapeAttr(item.id)}">削除</button></li>`).join("");
-    return `<div class="blk-template-bar"><p>テンプレートから追加</p><ul>${rows || "<li>保存されたテンプレートはありません。</li>"}</ul></div>`;
+    const saved = GuideProgress.blockTemplateList(book());
+    const rows = saved.map(item => {
+      const reset = item.id === "builtin-tips" ? `<button type="button" data-reset-template="${escapeAttr(item.id)}">初期に戻す</button>` : `<button type="button" data-delete-template="${escapeAttr(item.id)}">削除</button>`;
+      return `<li><button type="button" data-insert-template="${escapeAttr(item.id)}">${escapeText(item.name)}</button><button type="button" data-rename-template="${escapeAttr(item.id)}">名前</button>${reset}</li>`;
+    }).join("");
+    return `<div class="blk-template-bar"><p>テンプレートから追加</p><ul>${rows}</ul></div>`;
   }
 
   function blockListAt(path) {
@@ -868,16 +871,17 @@
   }
 
   function renameBlockTemplate(id) {
-    const saved = (book().blockTemplates || []).slice();
-    const item = saved.find(entry => entry.id === id);
-    if (!item) return;
-    const name = window.prompt("テンプレートの名前", item.name);
+    const current = GuideProgress.blockTemplateList(book()).find(entry => entry.id === id);
+    if (!current) return;
+    const name = window.prompt("テンプレートの名前", current.name);
     if (!name || !String(name).trim()) return;
-    item.name = String(name).trim();
+    const saved = (book().blockTemplates || []).filter(entry => entry.id !== id);
+    saved.unshift({ id: id, name: String(name).trim(), block: JSON.parse(JSON.stringify(current.block)) });
     writeBlockTemplates(saved, "ブロックテンプレート");
   }
 
   function deleteBlockTemplate(id) {
+    if (id === "builtin-tips") return;
     const saved = book().blockTemplates || [];
     const item = saved.find(entry => entry.id === id);
     if (!item) return;
@@ -885,8 +889,26 @@
     writeBlockTemplates(saved.filter(entry => entry.id !== id), "ブロックテンプレート");
   }
 
+  function resetTipsTemplate() {
+    const saved = book().blockTemplates || [];
+    if (!saved.some(entry => entry.id === "builtin-tips")) return;
+    if (!window.confirm("TIPSテンプレートを初期の囲みに戻します。すでにカードへ入れた中身は変わりません。")) return;
+    writeBlockTemplates(saved.filter(entry => entry.id !== "builtin-tips"), "TIPSテンプレート");
+  }
+
+  function saveTipsFromBlock(path) {
+    syncBlocks();
+    const block = blockAt(path);
+    if (!block) return;
+    if (!window.confirm("TIPSテンプレートを、このブロックの内容に置き換えます。すでにカードへ入れた中身は変わりません。")) return;
+    const saved = (book().blockTemplates || []).filter(entry => entry.id !== "builtin-tips");
+    const current = GuideProgress.blockTemplateList(book()).find(entry => entry.id === "builtin-tips");
+    saved.unshift({ id: "builtin-tips", name: current && current.name || "TIPS", block: JSON.parse(JSON.stringify(block)) });
+    writeBlockTemplates(saved, "TIPSテンプレート");
+  }
+
   function insertBlockTemplate(id) {
-    const item = (book().blockTemplates || []).find(entry => entry.id === id);
+    const item = GuideProgress.blockTemplateList(book()).find(entry => entry.id === id);
     if (!item) return;
     const copy = GuideProgress.normalizeBlocks([JSON.parse(JSON.stringify(item.block))])[0];
     if (!copy) return;
@@ -1123,12 +1145,12 @@
     const host = document.getElementById("flag-chips");
     if (!host || !editing) return;
     const selected = new Set(editing.flags || []);
-    host.innerHTML = GAME.flags.map(flag => `<button type="button" class="chip${selected.has(flag.id) ? " on" : ""}" data-flag-toggle="${flag.id}">${escapeText(flag.label)}</button>`).join("");
+    host.innerHTML = GuideProgress.activeTags(book()).map(flag => `<button type="button" class="chip${selected.has(flag.id) ? " on" : ""}" data-flag-toggle="${flag.id}">${escapeText(flag.label)}</button>`).join("");
     if (form.elements.flag) form.elements.flag.value = (editing.flags || ["story"])[0] || "story";
     const trophy = document.getElementById("trophy-field");
     if (trophy) trophy.hidden = !selected.has("trophy");
     const deadline = document.getElementById("deadline-field");
-    if (deadline) deadline.hidden = !(selected.has("deadline") || selected.has("missable"));
+    if (deadline) deadline.hidden = !selected.has("deadline");
     const battle = document.getElementById("battle-field");
     if (battle) battle.hidden = !selected.has("battle");
     paintItemPicker();
@@ -1298,12 +1320,16 @@
     if (down) { shiftBlock(down.getAttribute("data-block-down"), 1); return; }
     const saveTemplate = event.target.closest("[data-save-template]");
     if (saveTemplate) { saveBlockTemplate(saveTemplate.getAttribute("data-save-template")); return; }
+    const saveTips = event.target.closest("[data-save-tips]");
+    if (saveTips) { saveTipsFromBlock(saveTips.getAttribute("data-save-tips")); return; }
     const insertTemplate = event.target.closest("[data-insert-template]");
     if (insertTemplate) { insertBlockTemplate(insertTemplate.getAttribute("data-insert-template")); return; }
     const renameTemplate = event.target.closest("[data-rename-template]");
     if (renameTemplate) { renameBlockTemplate(renameTemplate.getAttribute("data-rename-template")); return; }
     const deleteTemplate = event.target.closest("[data-delete-template]");
     if (deleteTemplate) { deleteBlockTemplate(deleteTemplate.getAttribute("data-delete-template")); return; }
+    const resetTemplate = event.target.closest("[data-reset-template]");
+    if (resetTemplate) { resetTipsTemplate(); return; }
     const opener = event.target.closest("[data-sheet-open]");
     if (opener) {
       openSheetMenu(opener, opener.getAttribute("data-sheet-open"));
@@ -2195,7 +2221,7 @@
       `<div data-tab-panel="image">${mapFields(seed.map || "")}</div>`,
       `<div data-tab-panel="options">`,
       '<p id="tag-options-hint" class="lead">タグを選ぶと、期限やアイテムなどの欄がここに出ます。</p>',
-      `<div id="deadline-field">${field("期限", `<input name="deadline" value="${escapeAttr(seed.deadline || "")}" placeholder="期限・取り逃しのとき">`)}</div>`,
+      `<div id="deadline-field">${field("期限", `<input name="deadline" value="${escapeAttr(GuideProgress.deadlineNoteText(seed) || seed.deadline || "")}" placeholder="いつまでに終わらせるか">`)}</div>`,
       `<div id="trophy-field">${field("トロフィー", `<select name="trophy">${trophies}</select>`)}</div>`,
       '<div id="battle-field"></div>',
       '<div id="item-picker"></div>',
@@ -2374,7 +2400,7 @@
       field("場所・種別", `<input name="area" value="${escapeAttr(seed.area || "")}">`),
       extras.map(pair => field(pair[1], `<input name="${pair[0]}" value="${escapeAttr(seed[pair[0]] || "")}">`)).join(""),
       mapEditor,
-      `<label><input type="checkbox" name="missable"${seed.missable ? " checked" : ""}> 取り逃し</label>`
+      `<label><input type="checkbox" name="missable"${seed.missable ? " checked" : ""}> 期限</label>`
     ].join("");
     if (mapEditor) bindMapField();
     bindPlaceField();
@@ -2401,7 +2427,7 @@
 
   function saveRoute(event) {
     const data = new FormData(form);
-    const flagIds = GAME.flags.map(flag => flag.id);
+    const flagIds = GuideProgress.activeTags(book()).map(flag => flag.id);
     const sectionId = editing.section || "";
     const section = chapterSections(editing.trackId, editing.chapterId).find(item => item.id === sectionId);
     syncBlocks();
@@ -4825,7 +4851,105 @@
     if (status) status.textContent = "GitHubの原稿を読み込みました。";
   }
 
-  globalThis.GuideCardEdit = { paintGithub: paintGithub };
+  function tagUserCount(tagId) {
+    const items = [];
+    Object.keys(ROUTE || {}).forEach(trackId => {
+      const rows = GuideProgress.mergeTrack(ROUTE, (GAME.chapters && GAME.chapters[trackId]) || [], book(), trackId) || [];
+      rows.forEach(row => (row.items || []).forEach(item => items.push(item)));
+    });
+    Object.keys(CATALOGS || {}).forEach(id => {
+      const catalog = CATALOGS[id];
+      ((catalog && catalog.items) || []).forEach(item => items.push(item));
+    });
+    return GuideProgress.countTagUsers(items, tagId);
+  }
+
+  function writeTagBook(mutator, label) {
+    const next = JSON.parse(JSON.stringify(book()));
+    mutator(next);
+    GuideApp.setCardBook(next, label);
+    paintTagManager();
+  }
+
+  function paintTagManager() {
+    const host = document.getElementById("tag-manager-list");
+    if (!host) return;
+    const toneName = { story: "青緑", deadline: "赤", request: "紫", optional: "灰", trophy: "金", item: "緑", battle: "水色", tips: "桃" };
+    const toneOptions = selected => GuideProgress.TAG_TONES.map(tone => `<option value="${tone}"${tone === selected ? " selected" : ""}>${toneName[tone] || tone}</option>`).join("");
+    host.innerHTML = GuideProgress.activeTags(book()).map(tag => `<div class="tag-manage-row" data-tag-row="${escapeAttr(tag.id)}"><span class="tag tone-${escapeAttr(tag.tone || "optional")}">${escapeText(tag.label)}</span><input data-tag-label value="${escapeAttr(tag.label)}" aria-label="名前"><select data-tag-tone aria-label="色">${toneOptions(tag.tone)}</select><label><input type="checkbox" data-tag-band${tag.band ? " checked" : ""}>帯</label><button type="button" data-tag-save="${escapeAttr(tag.id)}">変更する</button><button type="button" data-tag-delete="${escapeAttr(tag.id)}">削除する</button></div>`).join("");
+    const createTone = document.querySelector("#tag-manager [data-tag-new-tone]");
+    if (createTone && !createTone.options.length) createTone.innerHTML = toneOptions("optional");
+  }
+
+  function openTagManager() {
+    let dialog = document.getElementById("tag-manager");
+    if (!dialog) {
+      dialog = document.createElement("div");
+      dialog.id = "tag-manager";
+      dialog.hidden = true;
+      dialog.innerHTML = `<form><h2>タグ管理</h2><p>変更と削除は、チャート全体の表示に影響します。実行する前に確認します。キャンセルが標準です。</p><div id="tag-manager-list"></div><h3>新しいタグ</h3><div class="tag-manage-row"><input data-tag-new-label placeholder="名前" aria-label="新しいタグの名前"><select data-tag-new-tone aria-label="色"></select><button type="button" data-tag-create>追加する</button></div><p><button type="button" data-tag-close>閉じる</button></p></form>`;
+      document.body.appendChild(dialog);
+      dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+        dialog.hidden = true;
+      });
+      dialog.querySelector("[data-tag-close]").addEventListener("click", () => { dialog.hidden = true; });
+      dialog.addEventListener("click", async event => {
+        const create = event.target.closest("[data-tag-create]");
+        if (create) {
+          const label = dialog.querySelector("[data-tag-new-label]").value.trim();
+          const tone = dialog.querySelector("[data-tag-new-tone]").value || "optional";
+          if (!label) return;
+          writeTagBook(next => {
+            next.customTags = next.customTags || [];
+            next.customTags.push({ id: "tag-" + Date.now().toString(36), label: label, tone: tone, chip: true });
+          }, "タグ追加");
+          dialog.querySelector("[data-tag-new-label]").value = "";
+          return;
+        }
+        const save = event.target.closest("[data-tag-save]");
+        if (save) {
+          const id = save.getAttribute("data-tag-save");
+          const row = save.closest("[data-tag-row]");
+          const label = row.querySelector("[data-tag-label]").value.trim();
+          const tone = row.querySelector("[data-tag-tone]").value;
+          const band = row.querySelector("[data-tag-band]").checked;
+          if (!label) return;
+          const count = tagUserCount(id);
+          const yes = GuideApp.askConfirm ? await GuideApp.askConfirm("このタグは現在 " + count + " 件のカードで使われています。変更するとチャート全体の表示が変わります。実行しますか？", "変更する") : window.confirm("このタグは現在 " + count + " 件のカードで使われています。変更するとチャート全体の表示が変わります。実行しますか？");
+          if (!yes) return;
+          writeTagBook(next => {
+            const custom = (next.customTags || []).find(tag => tag.id === id);
+            if (custom) {
+              custom.label = label;
+              custom.tone = tone;
+              custom.band = band;
+              if (!band) delete custom.band;
+            } else {
+              next.tagEdits = next.tagEdits || {};
+              next.tagEdits[id] = { label: label, tone: tone, band: band, chip: true };
+            }
+          }, "タグ変更");
+          return;
+        }
+        const remove = event.target.closest("[data-tag-delete]");
+        if (!remove) return;
+        const id = remove.getAttribute("data-tag-delete");
+        const count = tagUserCount(id);
+        const yes = GuideApp.askConfirm ? await GuideApp.askConfirm("このタグは現在 " + count + " 件のカードで使われています。削除するとチャート全体の表示が変わります。実行しますか？", "削除する") : window.confirm("このタグは現在 " + count + " 件のカードで使われています。削除するとチャート全体の表示が変わります。実行しますか？");
+        if (!yes) return;
+        writeTagBook(next => {
+          next.hiddenTags = next.hiddenTags || [];
+          if (next.hiddenTags.indexOf(id) < 0) next.hiddenTags.push(id);
+          next.customTags = (next.customTags || []).filter(tag => tag.id !== id);
+        }, "タグ削除");
+      });
+    }
+    dialog.hidden = false;
+    paintTagManager();
+  }
+
+  globalThis.GuideCardEdit = { paintGithub: paintGithub, openTagManager: openTagManager };
 
   document.getElementById("card-edit-import").addEventListener("click", () => document.getElementById("card-edit-file").click());
   document.getElementById("card-edit-file").addEventListener("change", async event => {

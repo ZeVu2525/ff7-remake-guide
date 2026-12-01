@@ -101,7 +101,8 @@
   }
 
   const CARD_FIELDS = ["title", "detail", "flag", "deadline", "source", "trophy", "map", "parent", "quest", "section", "template", "location"];
-  const DEFAULT_ACHIEVE_TAGS = ["trophy", "deadline", "missable", "request", "item"];
+  const DEFAULT_ACHIEVE_TAGS = ["trophy", "deadline", "request", "item"];
+  const TAG_TONES = ["story", "deadline", "request", "optional", "trophy", "item", "battle", "tips"];
   const DEFAULT_TEMPLATES = [
     { id: "tpl-chest", label: "宝箱" },
     { id: "tpl-shinra", label: "神羅ボックス" },
@@ -116,7 +117,7 @@
   }
 
   function emptyCardBook() {
-    return { version: 1, deleted: {}, patches: {}, custom: {}, chapters: {}, chapterLists: {}, templates: [], blockTemplates: [], labels: {}, difficulty: "normal", enemyEdits: emptyEnemyEdits(), callout: {}, places: {} };
+    return { version: 1, deleted: {}, patches: {}, custom: {}, chapters: {}, chapterLists: {}, templates: [], blockTemplates: [], labels: {}, difficulty: "normal", enemyEdits: emptyEnemyEdits(), callout: {}, places: {}, customTags: [], tagEdits: {}, hiddenTags: [] };
   }
 
   function placeKey(value) {
@@ -210,8 +211,73 @@
 
   function cardFlags(item) {
     const listed = item && Array.isArray(item.flags) ? item.flags.filter(id => typeof id === "string" && id) : [];
-    if (listed.length) return listed;
-    return item && item.flag ? [item.flag] : [];
+    const source = listed.length ? listed : (item && item.flag ? [item.flag] : []);
+    const out = [];
+    source.forEach(id => {
+      if (id === "tips") return;
+      const next = id === "missable" ? "deadline" : id;
+      if (out.indexOf(next) < 0) out.push(next);
+    });
+    return out;
+  }
+
+  function deadlineNoteText(item) {
+    const main = String(item && item.deadline || "").trim();
+    const extra = String(item && (item.missableNote || item.missableText) || "").trim();
+    if (main && extra && extra !== main) return main + "\n" + extra;
+    return main || extra;
+  }
+
+  function countTagUsers(items, tagId) {
+    return (items || []).reduce((count, item) => {
+      if (!item) return count;
+      const flags = cardFlags(item);
+      if (flags.indexOf(tagId) >= 0) return count + 1;
+      if (tagId === "deadline" && item.missable === true) return count + 1;
+      return count;
+    }, 0);
+  }
+
+  function tipsBlockTemplate() {
+    return {
+      id: "builtin-tips",
+      name: "TIPS",
+      block: {
+        type: "container",
+        bg: "#e5f4ff",
+        border: "#1677a8",
+        pad: 12,
+        children: [
+          { type: "text", html: "<b>TIPS</b>" },
+          { type: "text", html: "ここにヒントを書く" }
+        ]
+      }
+    };
+  }
+
+  function blockTemplateList(book) {
+    const saved = (book && book.blockTemplates) || [];
+    const custom = saved.filter(item => item.id !== "builtin-tips");
+    const override = saved.find(item => item.id === "builtin-tips");
+    return [override || tipsBlockTemplate()].concat(custom);
+  }
+
+  function activeTags(book, baseFlags) {
+    const hidden = new Set((book && book.hiddenTags) || []);
+    const edits = (book && book.tagEdits) || {};
+    const base = (Array.isArray(baseFlags) ? baseFlags : (globalThis.GAME && globalThis.GAME.flags) || []).filter(flag => flag && flag.id && !hidden.has(flag.id));
+    const builtin = base.map(flag => {
+      const edit = edits[flag.id] || {};
+      return {
+        id: flag.id,
+        label: edit.label || flag.label,
+        tone: edit.tone || flag.tone || flag.id,
+        chip: edit.chip != null ? edit.chip !== false : flag.chip !== false,
+        band: edit.band != null ? edit.band === true : flag.band === true
+      };
+    });
+    const custom = ((book && book.customTags) || []).filter(tag => tag && tag.id && !hidden.has(tag.id));
+    return builtin.concat(custom);
   }
 
   function enemyLinks(value) {
@@ -361,7 +427,18 @@
       if (typeof labels[key] === "string" && labels[key].trim()) book.labels[key] = labels[key].trim();
     });
     book.difficulty = src.difficulty === "easy" || src.difficulty === "hard" ? src.difficulty : "normal";
-    if (Array.isArray(src.achieveTags)) book.achieveTags = src.achieveTags.filter(id => typeof id === "string" && id);
+    if (Array.isArray(src.achieveTags)) {
+      const nextTags = [];
+      src.achieveTags.forEach(id => {
+        if (typeof id !== "string" || !id || id === "tips") return;
+        const mapped = id === "missable" ? "deadline" : id;
+        if (nextTags.indexOf(mapped) < 0) nextTags.push(mapped);
+      });
+      book.achieveTags = nextTags;
+    }
+    book.customTags = normalizeCustomTags(src.customTags);
+    book.tagEdits = normalizeTagEdits(src.tagEdits);
+    book.hiddenTags = stringList(src.hiddenTags).filter(id => id !== "tips" && id !== "missable").slice(0, 40);
     book.places = {};
     Object.keys(asObject(src.places)).forEach(key => {
       const raw = asObject(src.places[key]);
@@ -388,6 +465,34 @@
     if (calloutBg) book.callout.bg = calloutBg;
     if (calloutBorder) book.callout.border = calloutBorder;
     return halfWalk(book);
+  }
+
+  function normalizeCustomTags(list) {
+    const seen = new Set();
+    return (Array.isArray(list) ? list : []).map(item => {
+      if (!item || typeof item.id !== "string" || !/^tag-[a-z0-9]+$/.test(item.id) || seen.has(item.id)) return null;
+      const label = String(item.label || "").trim().slice(0, 24);
+      if (!label) return null;
+      seen.add(item.id);
+      const tag = { id: item.id, label: label, tone: TAG_TONES.indexOf(item.tone) >= 0 ? item.tone : "optional", chip: item.chip !== false };
+      if (item.band === true) tag.band = true;
+      return tag;
+    }).filter(Boolean).slice(0, 40);
+  }
+
+  function normalizeTagEdits(value) {
+    const out = {};
+    Object.keys(asObject(value)).forEach(id => {
+      if (!/^[a-z][a-z0-9-]*$/.test(id) || id === "tips" || id === "missable") return;
+      const raw = asObject(value[id]);
+      const edit = {};
+      if (typeof raw.label === "string" && raw.label.trim()) edit.label = raw.label.trim().slice(0, 24);
+      if (TAG_TONES.indexOf(raw.tone) >= 0) edit.tone = raw.tone;
+      if (raw.band === true || raw.band === false) edit.band = raw.band === true;
+      if (raw.chip === true || raw.chip === false) edit.chip = raw.chip === true;
+      if (Object.keys(edit).length) out[id] = edit;
+    });
+    return out;
   }
 
   function sectionRecord(item) {
@@ -1570,7 +1675,7 @@
     if (JSON.stringify(left.text || {}) !== JSON.stringify(right.text || {}) && JSON.stringify(left.book || {}) === JSON.stringify(right.book || {})) return "表示文";
     const a = left.book || {};
     const b = right.book || {};
-    const filled = book => ["deleted", "patches", "custom", "chapters", "chapterLists", "labels", "places"].some(key => book[key] && Object.keys(book[key]).length) || (book.templates && book.templates.length) || (book.difficulty && book.difficulty !== "normal") || enemyEditsFilled(book.enemyEdits) || !!(book.callout && (book.callout.bg || book.callout.border));
+    const filled = book => ["deleted", "patches", "custom", "chapters", "chapterLists", "labels", "places", "tagEdits"].some(key => book[key] && Object.keys(book[key]).length) || (book.templates && book.templates.length) || (book.blockTemplates && book.blockTemplates.length) || (book.customTags && book.customTags.length) || (book.hiddenTags && book.hiddenTags.length) || (book.difficulty && book.difficulty !== "normal") || enemyEditsFilled(book.enemyEdits) || !!(book.callout && (book.callout.bg || book.callout.border));
     if (!filled(b) && filled(a)) return "編集をすべて戻す";
     if (Object.keys(b.deleted || {}).some(id => !(a.deleted || {})[id])) return "カード削除";
     if (Object.keys(a.deleted || {}).some(id => !(b.deleted || {})[id])) return "カードの復帰";
@@ -1578,6 +1683,7 @@
     if (JSON.stringify(a.chapterLists || {}) !== JSON.stringify(b.chapterLists || {})) return "チャプター";
     if (JSON.stringify(a.templates || []) !== JSON.stringify(b.templates || [])) return "定型文";
     if (JSON.stringify(a.blockTemplates || []) !== JSON.stringify(b.blockTemplates || [])) return "ブロックテンプレート";
+    if (JSON.stringify(a.customTags || []) !== JSON.stringify(b.customTags || []) || JSON.stringify(a.tagEdits || {}) !== JSON.stringify(b.tagEdits || {}) || JSON.stringify(a.hiddenTags || []) !== JSON.stringify(b.hiddenTags || [])) return "タグ";
     if (JSON.stringify(a.labels || {}) !== JSON.stringify(b.labels || {})) return "ボタン名";
     if (JSON.stringify(a.achieveTags || null) !== JSON.stringify(b.achieveTags || null)) return "達成表示するタグ";
     if ((a.difficulty || "normal") !== (b.difficulty || "normal")) return "難易度";
@@ -2978,6 +3084,12 @@
     validateExportBundle,
     mergedRoute,
     cardFlags,
+    deadlineNoteText,
+    countTagUsers,
+    tipsBlockTemplate,
+    blockTemplateList,
+    activeTags,
+    TAG_TONES,
     suggestMatches,
     statForMode,
     utf8ToBase64,
