@@ -12,7 +12,7 @@ assert.deepStrictEqual(errors, [], errors.join("\n"));
 assert.strictEqual(guide.GAME.storage.state, "ff7r-guide-state-v1");
 assert.strictEqual(guide.GAME.storage.textEdits, "ff7r-text-edits-v1");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ff7r-card-edits-v1");
-assert.strictEqual(guide.GAME.cache, "ff7r-guide-v57");
+assert.strictEqual(guide.GAME.cache, "ff7r-guide-v58");
 assert.strictEqual(progress.APP, "ff7r-guide");
 
 const fresh = progress.emptyState();
@@ -685,6 +685,15 @@ const savedTemplates = progress.normalizeCardBook({ blockTemplates: [{
 assert.strictEqual(savedTemplates.blockTemplates[0].name, "手順");
 assert.strictEqual(savedTemplates.blockTemplates[0].block.children[1].src, "");
 assert.strictEqual(savedTemplates.blockTemplates[0].block.children[2].src, "maps/photo.png");
+const multiTemplate = progress.normalizeCardBook({ blockTemplates: [{ id: "bt-multi", name: "手順", blocks: [{ type: "text", html: "先" }, { type: "text", html: "後" }] }] });
+assert.strictEqual(progress.templateBlocks(multiTemplate.blockTemplates[0]).length, 2);
+assert.strictEqual(multiTemplate.blockTemplates[0].block.type, "group");
+assert.strictEqual(progress.blockHtml([{ type: "text", html: "そのまま" }]), '<div class="blk-text" data-bpath="0">そのまま</div>');
+assert.ok(progress.blockHtml([{ type: "text", html: "ヒント", icon: { kind: "badge", label: "TIPS", color: "#1677a8", bg: "#e5f4ff" } }]).includes("blk-badge"));
+assert.ok(progress.blockHtml([{ type: "text", html: "注意", icon: { kind: "svg", id: "alert" } }]).includes("blk-svg"));
+assert.ok(progress.blockHtml([{ type: "list", heading: "手順", items: ["a"], icon: { kind: "svg", id: "check" } }]).includes("blk-lead"));
+const iconBook = progress.normalizeCardBook({ customIcons: [{ id: "icon-star1", kind: "emoji", text: "⭐", name: "星" }] });
+assert.strictEqual(iconBook.customIcons[0].text, "⭐");
 assert.deepStrictEqual(progress.listColumns(listed[0].items, 2).map(col => col.length), [5, 4]);
 assert.deepStrictEqual(progress.listColumns(listed[0].items, 3).map(col => col.length), [3, 3, 3]);
 assert.deepStrictEqual(progress.listColumns(listed[0].items, 1).map(col => col.length), [9]);
@@ -1013,6 +1022,10 @@ assert.ok(editSrc.includes('add.getAttribute("data-card-section")'));
 assert.ok(editSrc.includes('label: "その他"') || editSrc.includes('id: "other", label: "その他"'));
 assert.ok(editSrc.includes("function showRich"));
 assert.ok(editSrc.includes("blk-text"));
+assert.ok(editSrc.includes("選択中をテンプレートとして保存"));
+assert.ok(editSrc.includes("block-drag-ghost"));
+assert.ok(editSrc.includes("data-pick-icon"));
+assert.ok(appSource.includes("icon-badge-add"));
 {
   const base = { id: "c", title: "t", detail: "d", flag: "story" };
   const route = { main: [{ chapterId: "ch01", items: [base] }] };

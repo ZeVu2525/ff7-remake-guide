@@ -117,7 +117,7 @@
   }
 
   function emptyCardBook() {
-    return { version: 1, deleted: {}, patches: {}, custom: {}, chapters: {}, chapterLists: {}, templates: [], blockTemplates: [], labels: {}, difficulty: "normal", enemyEdits: emptyEnemyEdits(), callout: {}, places: {}, customTags: [], tagEdits: {}, hiddenTags: [] };
+    return { version: 1, deleted: {}, patches: {}, custom: {}, chapters: {}, chapterLists: {}, templates: [], blockTemplates: [], labels: {}, difficulty: "normal", enemyEdits: emptyEnemyEdits(), callout: {}, places: {}, customTags: [], tagEdits: {}, hiddenTags: [], customIcons: [] };
   }
 
   function placeKey(value) {
@@ -439,6 +439,7 @@
     book.customTags = normalizeCustomTags(src.customTags);
     book.tagEdits = normalizeTagEdits(src.tagEdits);
     book.hiddenTags = stringList(src.hiddenTags).filter(id => id !== "tips" && id !== "missable").slice(0, 40);
+    book.customIcons = normalizeCustomIcons(src.customIcons);
     book.places = {};
     Object.keys(asObject(src.places)).forEach(key => {
       const raw = asObject(src.places[key]);
@@ -1675,7 +1676,7 @@
     if (JSON.stringify(left.text || {}) !== JSON.stringify(right.text || {}) && JSON.stringify(left.book || {}) === JSON.stringify(right.book || {})) return "表示文";
     const a = left.book || {};
     const b = right.book || {};
-    const filled = book => ["deleted", "patches", "custom", "chapters", "chapterLists", "labels", "places", "tagEdits"].some(key => book[key] && Object.keys(book[key]).length) || (book.templates && book.templates.length) || (book.blockTemplates && book.blockTemplates.length) || (book.customTags && book.customTags.length) || (book.hiddenTags && book.hiddenTags.length) || (book.difficulty && book.difficulty !== "normal") || enemyEditsFilled(book.enemyEdits) || !!(book.callout && (book.callout.bg || book.callout.border));
+    const filled = book => ["deleted", "patches", "custom", "chapters", "chapterLists", "labels", "places", "tagEdits"].some(key => book[key] && Object.keys(book[key]).length) || (book.templates && book.templates.length) || (book.blockTemplates && book.blockTemplates.length) || (book.customTags && book.customTags.length) || (book.customIcons && book.customIcons.length) || (book.hiddenTags && book.hiddenTags.length) || (book.difficulty && book.difficulty !== "normal") || enemyEditsFilled(book.enemyEdits) || !!(book.callout && (book.callout.bg || book.callout.border));
     if (!filled(b) && filled(a)) return "編集をすべて戻す";
     if (Object.keys(b.deleted || {}).some(id => !(a.deleted || {})[id])) return "カード削除";
     if (Object.keys(a.deleted || {}).some(id => !(b.deleted || {})[id])) return "カードの復帰";
@@ -1684,6 +1685,7 @@
     if (JSON.stringify(a.templates || []) !== JSON.stringify(b.templates || [])) return "定型文";
     if (JSON.stringify(a.blockTemplates || []) !== JSON.stringify(b.blockTemplates || [])) return "ブロックテンプレート";
     if (JSON.stringify(a.customTags || []) !== JSON.stringify(b.customTags || []) || JSON.stringify(a.tagEdits || {}) !== JSON.stringify(b.tagEdits || {}) || JSON.stringify(a.hiddenTags || []) !== JSON.stringify(b.hiddenTags || [])) return "タグ";
+    if (JSON.stringify(a.customIcons || []) !== JSON.stringify(b.customIcons || [])) return "アイコン";
     if (JSON.stringify(a.labels || {}) !== JSON.stringify(b.labels || {})) return "ボタン名";
     if (JSON.stringify(a.achieveTags || null) !== JSON.stringify(b.achieveTags || null)) return "達成表示するタグ";
     if ((a.difficulty || "normal") !== (b.difficulty || "normal")) return "難易度";
@@ -1837,11 +1839,23 @@
   }
 
   function normalizeBlockTemplates(list) {
-    return (Array.isArray(list) ? list : []).filter(item => item && item.id && item.name && item.block).map(item => {
-      const block = normalizeBlock(sanitizeTemplateBlock(item.block));
-      if (!block) return null;
-      return { id: String(item.id), name: String(item.name).trim().slice(0, 40), block: block };
+    return (Array.isArray(list) ? list : []).filter(item => item && item.id && item.name && (item.block || (Array.isArray(item.blocks) && item.blocks.length))).map(item => {
+      const source = Array.isArray(item.blocks) && item.blocks.length ? item.blocks : [item.block];
+      const blocks = normalizeBlocks(source.map(block => sanitizeTemplateBlock(block))).slice(0, 24);
+      if (!blocks.length) return null;
+      return {
+        id: String(item.id),
+        name: String(item.name).trim().slice(0, 40),
+        blocks: blocks,
+        block: blocks.length === 1 ? blocks[0] : { type: "group", children: blocks }
+      };
     }).filter(item => item && item.name);
+  }
+
+  function templateBlocks(item) {
+    if (!item) return [];
+    if (Array.isArray(item.blocks) && item.blocks.length) return item.blocks;
+    return item.block ? [item.block] : [];
   }
 
   function normalizeBlocks(value) {
@@ -2304,7 +2318,12 @@
         }))
       }, level);
     }
-    if (type === "text") return { type: "text", html: sanitizeRich(block.html || "") };
+    if (type === "text") {
+      const text = { type: "text", html: sanitizeRich(block.html || "") };
+      const icon = normalizeLeadIcon(block.icon);
+      if (icon) text.icon = icon;
+      return text;
+    }
     if (type === "image") {
       const src = String(block.src || "").trim();
       if (src && !validImageValue(src)) return null;
@@ -2322,7 +2341,10 @@
       const items = source.map(item => String(item || "").replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 24);
       const columns = block.columns === 1 || block.columns === 3 ? block.columns : 2;
       if (!heading && !items.length) return null;
-      return { type: "list", heading, items, columns };
+      const list = { type: "list", heading, items, columns };
+      const icon = normalizeLeadIcon(block.icon);
+      if (icon) list.icon = icon;
+      return list;
     }
     if (type === "group") return { type: "group", children: layoutChildren(block.children, level) };
     if (type === "column" || type === "container") {
@@ -2626,16 +2648,104 @@
     return escapeRichText(String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n")).replace(/\n/g, "<br>");
   }
 
+  function svgLead(body) {
+    return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>";
+  }
+
+  const LEAD_ICONS = [
+    { id: "badge-tips", kind: "badge", label: "TIPS", color: "#1677a8", bg: "#e5f4ff" },
+    { id: "badge-caution", kind: "badge", label: "注意", color: "#b72d38", bg: "#fff0f1" },
+    { id: "badge-important", kind: "badge", label: "重要", color: "#b45309", bg: "#fff4e5" },
+    { id: "badge-point", kind: "badge", label: "POINT", color: "#0c6a38", bg: "#e7f6ee" },
+    { id: "badge-memo", kind: "badge", label: "メモ", color: "#5b4b8a", bg: "#f3eefe" },
+    { id: "alert", kind: "svg", label: "注意", svg: svgLead('<path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/>') },
+    { id: "info", kind: "svg", label: "情報", svg: svgLead('<circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><path d="M12 8h.01"/>') },
+    { id: "bulb", kind: "svg", label: "電球", svg: svgLead('<path d="M9 18h6"/><path d="M10 21h4"/><path d="M8 14a5 5 0 1 1 8 0c-.7.8-1.2 1.6-1.4 2.5h-5.2C9.2 15.6 8.7 14.8 8 14z"/>') },
+    { id: "star", kind: "svg", label: "星", svg: svgLead('<path d="m12 3 2.4 5.2 5.6.6-4.2 3.8 1.2 5.5L12 15.8 7 18.1 8.2 12.6 4 8.8l5.6-.6z"/>') },
+    { id: "flag", kind: "svg", label: "旗", svg: svgLead('<path d="M6 21V4"/><path d="M6 4h11l-2 4 2 4H6"/>') },
+    { id: "sword", kind: "svg", label: "戦闘", svg: svgLead('<path d="m14 4 6 6"/><path d="m13 5 6 6-8 8-3 1 1-3z"/><path d="m5 19 4-4"/>') },
+    { id: "shield", kind: "svg", label: "盾", svg: svgLead('<path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6z"/>') },
+    { id: "chest", kind: "svg", label: "宝箱", svg: svgLead('<path d="M4 10h16v9H4z"/><path d="M4 10c0-3 3-5 8-5s8 2 8 5"/><path d="M12 10v9"/>') },
+    { id: "music", kind: "svg", label: "音符", svg: svgLead('<path d="M9 18a2 2 0 1 1-2-2 2 2 0 0 1 2 2z"/><path d="M9 18V6l10-2v10"/><path d="M19 14a2 2 0 1 1-2-2 2 2 0 0 1 2 2z"/>') },
+    { id: "pin", kind: "svg", label: "地点", svg: svgLead('<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2"/>') },
+    { id: "book", kind: "svg", label: "本", svg: svgLead('<path d="M4 5h7a3 3 0 0 1 3 3v12H7a3 3 0 0 0-3 3z"/><path d="M20 5h-7a3 3 0 0 0-3 3v12h7a3 3 0 0 1 3 3z"/>') },
+    { id: "clock", kind: "svg", label: "期限", svg: svgLead('<circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/>') },
+    { id: "check", kind: "svg", label: "確認", svg: svgLead('<circle cx="12" cy="12" r="8"/><path d="m8.5 12.5 2.2 2.2 4.8-5"/>') },
+    { id: "arrow", kind: "svg", label: "矢印", svg: svgLead('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>') }
+  ];
+
+  function normalizeLeadIcon(icon) {
+    if (!icon || typeof icon !== "object") return null;
+    if (icon.kind === "badge") {
+      const label = String(icon.label || "").trim().slice(0, 12);
+      if (!label) return null;
+      return { kind: "badge", label: label, color: colorValue(icon.color) || "#1677a8", bg: colorValue(icon.bg) || "#e5f4ff" };
+    }
+    if (icon.kind === "svg") {
+      const known = LEAD_ICONS.find(item => item.kind === "svg" && item.id === icon.id);
+      if (!known) return null;
+      return { kind: "svg", id: known.id };
+    }
+    if (icon.kind === "emoji") {
+      const text = String(icon.text || "").trim().slice(0, 8);
+      if (!text) return null;
+      return { kind: "emoji", text: text };
+    }
+    if (icon.kind === "image") {
+      const src = String(icon.src || "");
+      if (!/^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[a-z0-9+/=]+$/i.test(src) || src.length > 60000) return null;
+      return { kind: "image", src: src };
+    }
+    return null;
+  }
+
+  function normalizeCustomIcons(list) {
+    const seen = new Set();
+    return (Array.isArray(list) ? list : []).map(item => {
+      if (!item || typeof item.id !== "string" || !/^icon-[a-z0-9]+$/.test(item.id) || seen.has(item.id)) return null;
+      const icon = normalizeLeadIcon(item);
+      if (!icon) return null;
+      seen.add(item.id);
+      icon.id = item.id;
+      if (typeof item.name === "string" && item.name.trim()) icon.name = item.name.trim().slice(0, 24);
+      return icon;
+    }).filter(Boolean).slice(0, 80);
+  }
+
+  function leadIconName(icon) {
+    const safe = normalizeLeadIcon(icon);
+    if (!safe) return "";
+    if (safe.kind === "badge") return safe.label;
+    if (safe.kind === "emoji") return safe.text;
+    if (safe.kind === "image") return "画像";
+    const known = LEAD_ICONS.find(item => item.id === safe.id);
+    return known ? known.label : "";
+  }
+
+  function leadHtml(icon) {
+    const safe = normalizeLeadIcon(icon);
+    if (!safe) return "";
+    if (safe.kind === "badge") return '<span class="blk-lead blk-badge" style="color:' + safe.color + ";background:" + safe.bg + ";border-color:" + safe.color + '">' + escapeRichText(safe.label) + "</span>";
+    if (safe.kind === "emoji") return '<span class="blk-lead">' + escapeRichText(safe.text) + "</span>";
+    if (safe.kind === "image") return '<span class="blk-lead"><img alt="" src="' + escapeRichText(safe.src) + '"></span>';
+    const known = LEAD_ICONS.find(item => item.id === safe.id);
+    return known ? '<span class="blk-lead blk-svg" title="' + escapeRichText(known.label) + '">' + known.svg + "</span>" : "";
+  }
+
   function renderList(block, path) {
     const cols = listColumns(block.items, block.columns);
-    const heading = block.heading ? '<h4 class="blk-list-head"><i aria-hidden="true"></i>' + escapeRichText(block.heading) + "</h4>" : "";
+    const heading = block.heading ? '<h4 class="blk-list-head">' + (block.icon ? leadHtml(block.icon) : '<i aria-hidden="true"></i>') + escapeRichText(block.heading) + "</h4>" : "";
     const body = cols.map(col => '<div class="blk-list-col">' + col.map(item => "<p>" + escapeRichText(item) + "</p>").join("") + "</div>").join("");
     return '<section class="blk-list c' + (block.columns || cols.length || 1) + '" data-bpath="' + path + '">' + heading + '<div class="blk-list-grid">' + body + "</div></section>";
   }
 
   function renderBlock(block, path) {
     const attr = ' data-bpath="' + path + '"';
-    if (block.type === "text") return '<div class="blk-text"' + attr + ">" + block.html + "</div>";
+    if (block.type === "text") {
+      const lead = leadHtml(block.icon);
+      if (!lead) return '<div class="blk-text"' + attr + ">" + block.html + "</div>";
+      return '<div class="blk-text has-icon"' + attr + ">" + lead + '<div class="blk-text-body">' + block.html + "</div></div>";
+    }
     if (block.type === "image") return renderImage(block, false, path);
     if (block.type === "list") return renderList(block, path);
     if (block.type === "divider") return '<hr class="blk-divider"' + attr + ">";
@@ -3142,6 +3252,11 @@
     groupBlockRange,
     ungroupBlock,
     normalizeBlockTemplates,
+    templateBlocks,
+    LEAD_ICONS,
+    leadHtml,
+    leadIconName,
+    normalizeLeadIcon,
     sheetTableWidth,
     absorbSheetEdge,
     placeSheetEdge,
