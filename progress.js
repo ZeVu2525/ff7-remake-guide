@@ -353,6 +353,7 @@
       if (Array.isArray(raw.blocks)) patch.blocks = normalizeBlocks(raw.blocks);
       if (Array.isArray(raw.flags)) patch.flags = raw.flags.filter(id => typeof id === "string" && id).slice(0, 8);
       if (Array.isArray(raw.enemies)) patch.enemies = enemyLinks(raw.enemies);
+      if (Array.isArray(raw.flow)) patch.flow = raw.flow.filter(token => typeof token === "string").slice(0, 500);
       if (typeof raw.enemyNote === "string") patch.enemyNote = raw.enemyNote;
       if (typeof raw.enemyImage === "string") patch.enemyImage = raw.enemyImage;
       if (Object.keys(patch).length) book.patches[id] = patch;
@@ -372,6 +373,7 @@
         if (Array.isArray(raw.blocks)) card.blocks = normalizeBlocks(raw.blocks);
         if (Array.isArray(raw.flags)) card.flags = raw.flags.filter(id => typeof id === "string" && id).slice(0, 8);
         if (Array.isArray(raw.enemies)) card.enemies = enemyLinks(raw.enemies);
+        if (Array.isArray(raw.flow)) card.flow = raw.flow.filter(token => typeof token === "string").slice(0, 500);
         if (typeof raw.enemyNote === "string") card.enemyNote = raw.enemyNote;
         if (typeof raw.enemyImage === "string") card.enemyImage = raw.enemyImage;
       } else {
@@ -599,6 +601,10 @@
     if (Object.prototype.hasOwnProperty.call(patch, "enemies")) out.enemies = enemyLinks(patch.enemies);
     if (Object.prototype.hasOwnProperty.call(patch, "enemyNote")) out.enemyNote = patch.enemyNote || "";
     if (Object.prototype.hasOwnProperty.call(patch, "enemyImage")) out.enemyImage = patch.enemyImage || "";
+    if (Object.prototype.hasOwnProperty.call(patch, "flow")) {
+      if (Array.isArray(patch.flow) && patch.flow.length) out.flow = patch.flow.slice();
+      else delete out.flow;
+    }
     if (cardFlags(out).indexOf("trophy") < 0 || !out.trophy) delete out.trophy;
     if (cardFlags(out).indexOf("item") < 0) delete out.items;
     if (!out.map) delete out.map;
@@ -986,6 +992,7 @@
       enemyNote: fields.enemyNote || "",
       enemyImage: fields.enemyImage || ""
     };
+    if (Array.isArray(fields.flow) && fields.flow.length) book.custom[id].flow = fields.flow.slice();
   }
 
   function upsertRouteCard(book, baseItem, id, fields, trackId, chapterId, order, baseIds) {
@@ -1006,6 +1013,9 @@
       if (JSON.stringify(nextEnemies) !== JSON.stringify(enemyLinks(baseItem && baseItem.enemies))) patch.enemies = nextEnemies;
       if (String(fields.enemyNote || "") !== String(baseItem.enemyNote || "")) patch.enemyNote = fields.enemyNote || "";
       if (String(fields.enemyImage || "") !== String(baseItem.enemyImage || "")) patch.enemyImage = fields.enemyImage || "";
+      const nextFlow = Array.isArray(fields.flow) && fields.flow.length ? fields.flow : null;
+      const prevFlow = Array.isArray(baseItem.flow) && baseItem.flow.length ? baseItem.flow : null;
+      if (JSON.stringify(nextFlow) !== JSON.stringify(prevFlow)) patch.flow = nextFlow || [];
       const nextBlocks = blockPatchFor(baseItem, fields);
       if (nextBlocks) patch.blocks = nextBlocks;
       if (nextBlocks) {
@@ -1841,7 +1851,7 @@
   function normalizeBlockTemplates(list) {
     return (Array.isArray(list) ? list : []).filter(item => item && item.id && item.name && (item.block || (Array.isArray(item.blocks) && item.blocks.length))).map(item => {
       const source = Array.isArray(item.blocks) && item.blocks.length ? item.blocks : [item.block];
-      const blocks = normalizeBlocks(source.map(block => sanitizeTemplateBlock(block))).slice(0, 24);
+      const blocks = normalizeBlocks(source.map(block => sanitizeTemplateBlock(block)));
       if (!blocks.length) return null;
       return {
         id: String(item.id),
@@ -1860,7 +1870,7 @@
 
   function normalizeBlocks(value) {
     if (!Array.isArray(value)) return [];
-    return value.map(normalizeBlock).filter(Boolean).slice(0, 24);
+    return value.map(block => normalizeBlock(block)).filter(Boolean);
   }
 
   function tableCell(cell) {
@@ -2272,7 +2282,7 @@
   }
 
   function layoutChildren(list, depth) {
-    return (Array.isArray(list) ? list : []).map(child => normalizeBlock(child, depth + 1)).filter(Boolean).slice(0, 12);
+    return (Array.isArray(list) ? list : []).map(child => normalizeBlock(child, depth + 1)).filter(Boolean);
   }
 
   function normalizeBlock(block, depth) {
@@ -2621,10 +2631,47 @@
     return nextBlocks;
   }
 
-  function blockHtml(blocks) {
+  const SLOT_ORDER = ["items", "enemies", "quest", "place", "deadline", "map"];
+
+  function presentSlots(item) {
+    const flags = cardFlags(item || {});
+    const has = {
+      items: flags.indexOf("item") >= 0 && item && Array.isArray(item.items) && item.items.length > 0,
+      enemies: flags.indexOf("battle") >= 0 && item && (enemyLinks(item.enemies).length > 0 || String(item.enemyNote || "").trim()),
+      quest: !!(item && String(item.quest || "").trim()),
+      place: !!(item && String(item.location || "").trim()),
+      deadline: flags.indexOf("deadline") >= 0 && !!(item && String(item.deadline || item.missableNote || item.missableText || "").trim()),
+      map: !!(item && String(item.map || "").trim())
+    };
+    return SLOT_ORDER.filter(id => has[id]);
+  }
+
+  function canonicalFlow(count, slots) {
+    const flow = [];
+    for (let index = 0; index < count; index += 1) flow.push("b:" + index);
+    (slots || []).forEach(id => flow.push("s:" + id));
+    return flow;
+  }
+
+  function normalizeFlow(flow, count, slots) {
+    const model = canonicalFlow(count, slots);
+    const allowed = new Set(model);
+    const out = [];
+    (Array.isArray(flow) ? flow : []).forEach(token => {
+      if (typeof token === "string" && allowed.has(token) && out.indexOf(token) < 0) out.push(token);
+    });
+    model.forEach(token => {
+      if (out.indexOf(token) < 0) out.push(token);
+    });
+    if (JSON.stringify(out) === JSON.stringify(model)) return null;
+    return out;
+  }
+
+  function blockHtml(blocks, start) {
+    const origin = Number(start) || 0;
     return normalizeBlocks(blocks).map((block, index) => {
       try {
-        return renderBlock(block, String(index));
+        return renderBlock(block, String(origin + index));
       } catch (error) {
         return '<p class="card-broken">この部分を表示できません。</p>';
       }
@@ -3253,6 +3300,9 @@
     ungroupBlock,
     normalizeBlockTemplates,
     templateBlocks,
+    presentSlots,
+    canonicalFlow,
+    normalizeFlow,
     LEAD_ICONS,
     leadHtml,
     leadIconName,
