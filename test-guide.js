@@ -12,7 +12,7 @@ assert.deepStrictEqual(errors, [], errors.join("\n"));
 assert.strictEqual(guide.GAME.storage.state, "ff7r-guide-state-v1");
 assert.strictEqual(guide.GAME.storage.textEdits, "ff7r-text-edits-v1");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ff7r-card-edits-v1");
-assert.strictEqual(guide.GAME.cache, "ff7r-guide-v61");
+assert.strictEqual(guide.GAME.cache, "ff7r-guide-v62");
 assert.strictEqual(progress.APP, "ff7r-guide");
 
 const fresh = progress.emptyState();
@@ -597,6 +597,21 @@ assert.ok(rich.includes("background-color:#fff3bf"));
 assert.ok(rich.includes("font-size:1.25em"));
 assert.ok(rich.includes("font-family:serif"));
 assert.ok(!rich.includes("color:red"));
+let amped = "MATERIA&amp;EQUIPMENT";
+for (let cycle = 0; cycle < 5; cycle += 1) amped = progress.sanitizeRich(amped);
+assert.strictEqual(amped, "MATERIA&amp;EQUIPMENT");
+assert.strictEqual(progress.sanitizeRich("MATERIA&amp;amp;amp;amp;amp;amp;amp;amp;EQUIPMENT"), "MATERIA&amp;EQUIPMENT");
+assert.strictEqual(progress.sanitizeRich("<b>チョコボ&amp;モーグリ</b>"), "<b>チョコボ&amp;モーグリ</b>");
+assert.strictEqual(progress.sanitizeRich("A &lt; B"), "A &lt; B");
+assert.strictEqual(progress.sanitizeRich("&quot;quote&quot;"), "&quot;quote&quot;");
+assert.ok(!progress.sanitizeRich("<script>alert(1)</script>MATERIA&amp;EQUIPMENT").includes("<script"));
+let ampedBlocks = [{ type: "text", html: "MATERIA&amp;amp;amp;amp;amp;amp;amp;amp;EQUIPMENT" }];
+for (let cycle = 0; cycle < 5; cycle += 1) ampedBlocks = progress.normalizeBlocks(ampedBlocks);
+assert.strictEqual(ampedBlocks[0].html, "MATERIA&amp;EQUIPMENT");
+assert.ok(!progress.blockHtml(ampedBlocks).includes("&amp;amp;"));
+const ampedList = progress.normalizeBlocks([{ type: "list", heading: "チョコボ&amp;amp;モーグリ", items: ["A &amp;amp;lt; B"] }]);
+assert.strictEqual(ampedList[0].heading, "チョコボ&モーグリ");
+assert.strictEqual(ampedList[0].items[0], "A < B");
 assert.deepStrictEqual(progress.normalizeBlocks([{ type: "image", src: "javascript:alert(1)" }]), []);
 const columns = progress.normalizeBlocks([{
   type: "columns",
