@@ -1817,6 +1817,69 @@
     return /^https:\/\//i.test(value) || /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(value) || /^(?:maps|images)\/[a-z0-9][a-z0-9._-]*\.(?:png|jpe?g|gif|webp)$/i.test(value) || isLibraryKey(value);
   }
 
+  function blockPathParts(path) {
+    return String(path || "").split(".").map(part => Number(part)).filter(part => !isNaN(part));
+  }
+
+  function compareBlockPaths(a, b) {
+    const left = blockPathParts(a);
+    const right = blockPathParts(b);
+    const length = Math.max(left.length, right.length);
+    for (let index = 0; index < length; index += 1) {
+      if (index >= left.length) return -1;
+      if (index >= right.length) return 1;
+      if (left[index] !== right[index]) return left[index] - right[index];
+    }
+    return 0;
+  }
+
+  function templatePickPaths(paths) {
+    const list = (Array.isArray(paths) ? paths : []).map(path => String(path || "")).filter(path => path && path.indexOf("s:") !== 0);
+    const kept = list.filter(path => !list.some(other => path !== other && path.indexOf(other + ".") === 0));
+    kept.sort(compareBlockPaths);
+    return kept;
+  }
+
+  function groupRootSelection(blocks, flow, indexes) {
+    const list = Array.isArray(blocks) ? blocks.slice() : [];
+    const tokens = Array.isArray(flow) && flow.length ? flow.slice() : list.map((_, index) => "b:" + index);
+    const selected = new Set((indexes || []).map(index => "b:" + index));
+    const positions = [];
+    tokens.forEach((token, index) => { if (selected.has(token)) positions.push(index); });
+    if (positions.length < 2) return null;
+    const lo = positions[0];
+    const hi = positions[positions.length - 1];
+    for (let index = lo; index <= hi; index += 1) if (!selected.has(tokens[index])) return null;
+    const children = [];
+    for (let index = lo; index <= hi; index += 1) children.push(list[Number(String(tokens[index]).slice(2))]);
+    if (children.some(block => !block)) return null;
+    const nextBlocks = [];
+    const indexMap = new Map();
+    list.forEach((block, index) => {
+      if (selected.has("b:" + index)) return;
+      indexMap.set(index, nextBlocks.length);
+      nextBlocks.push(block);
+    });
+    const groupIndex = nextBlocks.length;
+    nextBlocks.push({ type: "group", children: children });
+    const nextFlow = [];
+    let placed = false;
+    tokens.forEach(token => {
+      if (selected.has(token)) {
+        if (!placed) {
+          nextFlow.push("b:" + groupIndex);
+          placed = true;
+        }
+        return;
+      }
+      if (String(token).startsWith("b:")) {
+        const mapped = indexMap.get(Number(String(token).slice(2)));
+        if (mapped !== undefined) nextFlow.push("b:" + mapped);
+      } else nextFlow.push(token);
+    });
+    return { blocks: nextBlocks, flow: nextFlow, groupIndex: groupIndex };
+  }
+
   function groupBlockRange(blocks, start, end) {
     const list = (blocks || []).slice();
     const lo = Math.min(start, end);
@@ -3297,6 +3360,8 @@
     templateHeadings,
     routeTemplateHeadings,
     groupBlockRange,
+    groupRootSelection,
+    templatePickPaths,
     ungroupBlock,
     normalizeBlockTemplates,
     templateBlocks,

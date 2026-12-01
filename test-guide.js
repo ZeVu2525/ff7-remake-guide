@@ -12,7 +12,7 @@ assert.deepStrictEqual(errors, [], errors.join("\n"));
 assert.strictEqual(guide.GAME.storage.state, "ff7r-guide-state-v1");
 assert.strictEqual(guide.GAME.storage.textEdits, "ff7r-text-edits-v1");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ff7r-card-edits-v1");
-assert.strictEqual(guide.GAME.cache, "ff7r-guide-v59");
+assert.strictEqual(guide.GAME.cache, "ff7r-guide-v60");
 assert.strictEqual(progress.APP, "ff7r-guide");
 
 const fresh = progress.emptyState();
@@ -677,6 +677,25 @@ assert.strictEqual(ungrouped[1].type, "divider");
 const groupHtml = progress.blockHtml(progress.normalizeBlocks([{ type: "group", children: [{ type: "text", html: "中の文章" }] }]));
 assert.ok(groupHtml.includes("中の文章"));
 assert.ok(!groupHtml.includes("blk-stack"));
+assert.ok(!groupHtml.includes("まとまり"));
+assert.deepStrictEqual(progress.templatePickPaths(["1", "0"]), ["0", "1"]);
+assert.deepStrictEqual(progress.templatePickPaths(["0", "0.0", "0.1"]), ["0"]);
+assert.deepStrictEqual(progress.templatePickPaths(["0.0", "1"]), ["0.0", "1"]);
+assert.deepStrictEqual(progress.templatePickPaths(["1.0", "0.1"]), ["0.1", "1.0"]);
+const visualGroup = progress.groupRootSelection(
+  [{ type: "text", html: "A" }, { type: "text", html: "B" }, { type: "text", html: "C" }],
+  ["b:0", "b:2", "b:1"],
+  [0, 2]
+);
+assert.strictEqual(visualGroup.blocks[visualGroup.groupIndex].children[0].html, "A");
+assert.strictEqual(visualGroup.blocks[visualGroup.groupIndex].children[1].html, "C");
+assert.strictEqual(visualGroup.blocks.find(block => block.type !== "group").html, "B");
+assert.strictEqual(visualGroup.flow[0], "b:" + visualGroup.groupIndex);
+assert.strictEqual(progress.groupRootSelection(
+  [{ type: "text", html: "A" }, { type: "text", html: "B" }],
+  ["b:0", "s:enemies", "b:1"],
+  [0, 1]
+), null);
 const savedTemplates = progress.normalizeCardBook({ blockTemplates: [{
   id: "bt1",
   name: "手順",
@@ -1025,6 +1044,10 @@ assert.ok(editSrc.includes("blk-text"));
 assert.ok(editSrc.includes("選択中のブロックをまとめてテンプレとして保存します"));
 assert.ok(editSrc.includes("テンプレから追加"));
 assert.ok(editSrc.includes("先頭アイコンを設定"));
+assert.ok(editSrc.includes("まとまり（"));
+assert.ok(editSrc.includes("件のブロックをまとめました"));
+assert.ok(editSrc.includes("templatePickPaths"));
+assert.ok(!editSrc.includes('window.alert("同じ階層のブロックを選んでください。")'));
 const many = progress.normalizeBlocks(Array.from({ length: 30 }, (_, index) => ({ type: "text", html: String(index) })));
 assert.strictEqual(many.length, 30);
 assert.deepStrictEqual(progress.normalizeFlow(["s:enemies", "b:0", "b:1"], 2, ["enemies"]), ["s:enemies", "b:0", "b:1"]);
